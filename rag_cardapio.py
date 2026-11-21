@@ -25,7 +25,7 @@ splitter = RecursiveCharacterTextSplitter(
 pedacos = splitter.split_documents(documento)
 
 
-print(len(pedacos))
+# print(len(pedacos))
 
 
 embeddings = GoogleGenerativeAIEmbeddings(

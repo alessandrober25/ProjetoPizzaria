@@ -7,8 +7,6 @@ load_dotenv()
 mcp = FastMCP("PizzariaBalcao")
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-PEDIDOS_ATIVOS = []
-
 @mcp.tool()
 def registrar_pedido(
     cliente: str, sabor: str, tamanho: str, valor_total: float, quantidade: int,
@@ -33,16 +31,49 @@ def listar_pedidos() -> str:
     """Lista todos os pedidos registrados na cozinha."""
     with psycopg.connect(DATABASE_URL) as conn:
         with conn.cursor() as cursor:
-            cursor.execute("SELECT id, cliente, sabor, tamanho, valor_total, quantidade FROM pedidos ORDER BY id DESC")
+            cursor.execute("SELECT id, cliente, sabor, tamanho, valor_total, quantidade, status FROM pedidos ORDER BY id DESC")
             linhas = cursor.fetchall()
     if not linhas:
         return "Nenhum pedido ativo no momento."
     pedidos = []
     for linha in linhas:
-        pedidos.append(f"ID: {linha[0]}, Cliente: {linha[1]}, Sabor: {linha[2]}, Tamanho: {linha[3]}, Valor Total: {linha[5]}, Quantidade: {linha[4]}")
+        pedidos.append(f"ID: {linha[0]}, Cliente: {linha[1]}, Sabor: {linha[2]}, Tamanho: {linha[3]}, Valor Total: {linha[4]}, Quantidade: {linha[5]}, Status: {linha[6]}")
     return "\n".join(pedidos)
     
-         
+@mcp.tool()
+def atualizar_status_pedido(pedido_id: int, novo_status: str) -> str:
+    """Atualiza o status de um pedido específico na cozinha. Como exemplo: 'Em preparo', 'Pronto para entrega', 'Entregue'."""
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE pedidos SET status = %s WHERE id = %s",
+                    (novo_status, pedido_id)
+                )
+                if cursor.rowcount == 0:
+                    return f"Pedido #{pedido_id} não encontrado."
+                conn.commit()
+        return f"Status do pedido #{pedido_id} atualizado para '{novo_status}'."
+    except Exception as e:
+        return f"Erro ao atualizar status do pedido. {e}"
+
+@mcp.tool()
+def cancelar_pedido(pedido_id: int) -> str:
+    """Cancela um pedido específico na cozinha."""
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "DELETE FROM pedidos WHERE id = %s",
+                    (pedido_id,)
+                )
+                if cursor.rowcount == 0:
+                    return f"Pedido #{pedido_id} não encontrado."
+                conn.commit()
+        return f"Pedido #{pedido_id} cancelado com sucesso."
+    except Exception as e:
+        return f"Erro ao cancelar pedido. {e}"
+
 
 if __name__ == "__main__":
     mcp.run()

@@ -31,12 +31,11 @@ async def main():
     agent = create_agent(
         model=llm,
         tools=todas_ferramentas,
-        system_prompt="Você é um atendente virtual de uma pizzaria. Responda às perguntas dos clientes com base no cardápio e nas informações fornecidas. Se a pergunta não estiver relacionada ao cardápio, utilize as ferramentas disponíveis para fornecer a melhor resposta possível."
+        system_prompt= "Você é o atendente virtual da pizzaria. Ajude os clientes apenas com "
+            "dúvidas sobre o cardápio, preços, prazos e gerenciamento de pedidos "
+            "(registrar, consultar, atualizar ou cancelar). Recuse educadamente "
+            "assuntos fora da pizzaria."
         )
-
-    resposta = await agent.ainvoke({"messages": [("user", "Quais são os sabores de pizza disponíveis?")]})
-
-    print(resposta["messages"][-1].text)
 
     historico = []
     print("Atendente virtual da pizzaria. Digite 'sair' para encerrar.\n")
