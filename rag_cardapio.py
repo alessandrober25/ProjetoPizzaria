@@ -35,7 +35,6 @@ embeddings = GoogleGenerativeAIEmbeddings(
 vector_store = InMemoryVectorStore.from_documents(pedacos, embeddings)
 
 def busca_no_cardapio(pergunta: str) -> str:
-    resultados = vector_store.similarity_search(pergunta, k=2) 
-    for doc in resultados:
-        return "\n".join([doc.page_content for doc in resultados])
+    resultados = vector_store.similarity_search(pergunta, k=2)
+    return "\n".join([doc.page_content for doc in resultados])
 
