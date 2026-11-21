@@ -1,0 +1,11 @@
+=== CARDÁPIO PIZZARIA ===
+- Margherita: Molho de tomate, mussarela, manjericão fresco. (Média: R$ 45,00 | Grande: R$ 58,00)
+- Portuguesa: Molho de tomate, muçarela, presunto, ovos cozidos, cebola, azeitonas e orégano. (Média: 47,00 | Grande: 60,00)
+- Calabresa: Molho de tomate, muçarela, linguiça calabresa fatiada, cebola e orégano. (Média: R$ 45,00 | Grande: R$ 58,00)
+- Quatro Queijos: Molho de tomate, muçarela, provolone, parmesão e requeijão cremoso. (Média: R$ 45,00 | Grande: R$ 58,00)
+- Frango com Catupiry: Molho de tomate, frango desfiado temperado, requeijão cremoso tipo Catupiry e orégano. (Média: R$ 45,00 | Grande: R$ 58,00)
+
+
+=== REGRAS E TAXAS ===
+- Taxa de entrega: R$ 5,00
+- Tempo de preparo: 45 min.

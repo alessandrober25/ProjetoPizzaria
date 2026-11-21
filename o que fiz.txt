@@ -1,0 +1,22 @@
+Pizzaria. 
+
+O cardapio será o RAG, onde ficará as informações de sabores, ingredientes e preços para uma consulta rapida.
+Balcão de pedidos - Server MCP, o sistema que realiza as ações reais, como registrar um pedido e calcular o frete.
+Atendente - LangGraph: O cerebro, que conversa com o cliente e decide se precisa olhar o cardápio(RAG) ou anotar um pedido no balcão(MCP)
+
+
+
+python -m venv venv
+.\venv\Scripts\activate
+
+pip install langchain-google-genai langgraph mcp python-dotenv
+pip install langchain-community langchain-text-splitters
+
+Criado Cardapio.txt
+
+Criado loader do rag.
+aprendendo spliter, chunk size, chunk overlap, embeddings, vector_store, k=2
+
+
+ServidorMCP - Balcão.
+
