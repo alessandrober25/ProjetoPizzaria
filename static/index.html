@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Senac Pizzaria Bot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-100 h-screen flex flex-col items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-lg flex flex-col h-[85vh] overflow-hidden">
+    
+    <!-- Cabeçalho -->
+    <div class="bg-red-600 text-white p-4 flex justify-between items-center">
+      <h1 class="font-bold text-lg">Senac Pizzaria Bot</h1>
+      <button onclick="limparChat()" class="text-xs bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded-lg">
+        Nova Conversa
+      </button>
+    </div>
+
+    <!-- Área das mensagens -->
+    <div id="mensagens" class="flex-1 p-4 overflow-y-auto space-y-3 bg-stone-50"></div>
+
+    <!-- Formulário de envio -->
+    <form id="form-chat" class="p-3 border-t flex gap-2 bg-white">
+      <input id="input-msg" type="text" placeholder="Peça sua pizza ou tire dúvidas..." required
+             class="flex-1 border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" />
+      <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl font-medium">
+        Enviar
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const caixaMensagens = document.getElementById("mensagens");
+    const form = document.getElementById("form-chat");
+    const input = document.getElementById("input-msg");
+
+    function formatarMarkdown(texto) {
+      return texto
+        .replace(/```([\s\S]*?)```/g, '<pre class="bg-stone-200 p-2 rounded-lg overflow-x-auto"><code>$1</code></pre>')
+        .replace(/`([^`]+)`/g, '<code class="bg-stone-200 px-1 rounded">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-blue-600 underline">$1</a>');
+    }
+
+    function adicionarBalao(texto, remetente, id = "") {
+      const div = document.createElement("div");
+      if (id) div.id = id;
+      div.className = remetente === "user"
+        ? "ml-auto bg-red-600 text-white p-3 rounded-2xl max-w-[80%] whitespace-pre-line"
+        : "mr-auto bg-white border text-stone-800 p-3 rounded-2xl max-w-[80%] whitespace-pre-line shadow-sm";
+     
+      div.innerHTML = remetente === "bot" ? formatarMarkdown(texto) : texto;
+      caixaMensagens.appendChild(div);
+      caixaMensagens.scrollTop = caixaMensagens.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      adicionarBalao(texto, "user");
+      input.value = "";
+
+      adicionarBalao("...", "bot", "digitando");
+      
+      await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: texto })
+      })
+      .then(response => response.json())
+        .then(data => {
+          
+          document.getElementById("digitando").remove()
+          adicionarBalao(data.response, "bot");
+        })
+        .catch(error => {
+          document.getElementById("digitando").remove()
+          console.error("Erro ao enviar mensagem:", error);
+          adicionarBalao("Desculpe, ocorreu um erro. Tente novamente.", "bot");
+        });
+    });
+    async function limparChat() {
+      await fetch("/limpar_historico", { method: "POST" });
+      caixaMensagens.innerHTML = "";
+    } 
+  </script>
+</body>
+</html> 

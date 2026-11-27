@@ -4,15 +4,14 @@ from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
-from rag_cardapio import busca_no_cardapio
 
 load_dotenv()
 
 @tool
 def consultar_cardapio(pergunta: str) -> str:
-    """Consulta sabores, ingredientes, preços e taxas no cardápio da pizzaria."""
-    resultados = busca_no_cardapio(pergunta)
-    return resultados
+    """Consulta o cardápio completo da pizzaria."""
+    with open("data/cardapio.txt", "r", encoding="utf-8") as f:
+        return f.read()
 
 async def main():
     llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
@@ -20,7 +19,7 @@ async def main():
     client = MultiServerMCPClient({
         "pizzaria": {
             "command": "python",
-            "args": ["servidor_mcp.py"],
+            "args": ["core/servidor_mcp.py"],
             "transport": "stdio", 
         }
     })

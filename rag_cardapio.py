@@ -7,7 +7,7 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 load_dotenv()
 
-caminho = Path("cardapio.txt")
+caminho = Path("data/cardapio.txt")
 carregarRAG= caminho.read_text(encoding="utf-8")
 
 documento = [
@@ -23,10 +23,6 @@ splitter = RecursiveCharacterTextSplitter(
 )
 
 pedacos = splitter.split_documents(documento)
-
-
-# print(len(pedacos))
-
 
 embeddings = GoogleGenerativeAIEmbeddings(
     model ="models/gemini-embedding-001"
