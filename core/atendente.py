@@ -34,6 +34,8 @@ async def main():
             "dúvidas sobre o cardápio, preços, prazos e gerenciamento de pedidos "
             "(registrar, consultar, atualizar ou cancelar). Recuse educadamente "
             "assuntos fora da pizzaria."
+            "Sempre que o cliente perguntar sobre prazo ou finalizar um pedido," 
+            "chame consultar_prazo_estimado() para informar o tempo atualizado conforme a fila da cozinha."
         )
 
     historico = []

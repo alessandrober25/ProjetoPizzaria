@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cozinha Overcooked — Senac Pizzaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-900 text-stone-100 min-h-screen p-6">
+  <div class="max-w-5xl mx-auto">
+    
+    <!-- Cabeçalho -->
+    <div class="flex justify-between items-center mb-6 border-b border-stone-700 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-amber-400">Painel da Cozinha</h1>
+        <p class="text-sm text-stone-400">Fila de preparo em tempo real</p>
+      </div>
+      <a href="/" class="bg-stone-800 hover:bg-stone-700 text-sm px-4 py-2 rounded-xl border border-stone-600 transition">
+        Voltar ao Chat
+      </a>
+    </div>
+
+    <!-- Grade de Cards -->
+    <div id="lista-pedidos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <script>
+    const container = document.getElementById("lista-pedidos");
+  
+    let tempoLimiteSegundos = 900; // Valor padrão, será atualizado pelo servidor
+
+    async function carregarPedidos() {
+      const resp = await fetch("/pedidos");
+      const dados = await resp.json();
+      if (dados.tempo_limite_segundos) {
+        tempoLimiteSegundos = dados.tempo_limite_segundos;
+      }
+      renderizarPedidos(dados.pedidos);
+    }
+
+    async function mudarStatus(id, novoStatus) {
+      const formData = new FormData();
+      formData.append("novo_status", novoStatus);
+
+      await fetch(`/pedidos/${id}/atualizar_status`, {
+        method: "POST",
+        body: formData
+      });
+      carregarPedidos();
+    }
+
+    function formatarTempo(segundos) {
+      const min = String(Math.floor(segundos / 60)).padStart(2, "0");
+      const seg = String(segundos % 60).padStart(2, "0");
+      return `${min}:${seg}`;
+    }
+
+    function atualizarCronometros() {
+      document.querySelectorAll("[data-criado-em]").forEach(card => {
+        const criadoEm = new Date(card.dataset.criadoEm).getTime();
+        const decorrido = Math.max(0, Math.floor((Date.now() - criadoEm) / 1000));
+        const percentual = Math.min(100, (decorrido / tempoLimiteSegundos) * 100);
+        const restantePct = 100 - percentual;
+
+        const relogio = card.querySelector(".relogio");
+        const barra = card.querySelector(".barra-progresso");
+        relogio.textContent = formatarTempo(decorrido);
+        barra.style.width = `${restantePct}%`;
+        if (percentual < 50) {
+          barra.className = "barra-progresso h-full bg-emerald-500 transition-all duration-1000";
+          card.className = "bg-stone-800 border-2 border-stone-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-colors duration-500";
+        } else if (percentual < 85) {
+          barra.className = "barra-progresso h-full bg-amber-400 transition-all duration-1000";
+          card.className = "bg-stone-800 border-2 border-amber-500 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-colors duration-500";
+        } else {
+          barra.className = "barra-progresso h-full bg-red-500 transition-all duration-1000";
+          card.className = "bg-stone-800 border-2 border-red-500 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-colors duration-500 animate-pulse";
+        }
+      });
+    }
+
+    function renderizarPedidos(pedidos) {
+      container.innerHTML = "";
+      if (!pedidos || pedidos.length === 0) {
+        container.innerHTML = '<p class="text-stone-400 col-span-full text-center py-10">Nenhum pedido na fila.</p>';
+        return;
+      }
+
+      pedidos.forEach(p => {
+        const card = document.createElement("div");
+        // Adiciona 'Z' caso o timestamp venha do Postgres sem fuso horário explícito
+        const timestampISO = p.criado_em.endsWith("Z") ? p.criado_em : `${p.criado_em}Z`;
+        card.dataset.criadoEm = timestampISO;
+        card.className = "bg-stone-800 border-2 border-stone-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-colors duration-500";
+        
+        card.innerHTML = `
+          <!-- Barra de Tempo Estilo Overcooked -->
+          <div class="w-full h-2.5 bg-stone-950">
+            <div class="barra-progresso h-full bg-emerald-500 transition-all duration-1000" style="width: 100%"></div>
+          </div>
+
+          <div class="p-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold bg-stone-700 text-amber-300 px-2.5 py-1 rounded-full">
+                Pedido #${p.id}
+              </span>
+              <span class="relogio font-mono text-sm font-bold text-stone-200 bg-stone-900 px-2.5 py-0.5 rounded-lg">
+                00:00
+              </span>
+            </div>
+
+            <div class="mb-2">
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-stone-700/80 text-stone-300">
+                ${p.status}
+              </span>
+            </div>
+
+            <h2 class="text-lg font-bold text-white">${p.quantidade}x ${p.sabor} (${p.tamanho})</h2>
+            <p class="text-sm text-stone-300 mt-1">Cliente: <strong>${p.cliente}</strong></p>
+            <p class="text-sm text-emerald-400 font-medium mt-1">Total: R$ ${Number(p.valor_total).toFixed(2)}</p>
+          </div>
+
+          <div class="p-4 pt-3 border-t border-stone-700/70 flex gap-2">
+            <button onclick="mudarStatus(${p.id}, 'Em preparo')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-xs font-semibold py-2.5 rounded-lg transition">
+              Iniciar Preparo
+            </button>
+            <button onclick="mudarStatus(${p.id}, 'Pronto p/ Entrega')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold py-2.5 rounded-lg transition">
+              Pronto p/ Entrega
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      atualizarCronometros();
+    }
+
+    carregarPedidos();
+    setInterval(carregarPedidos, 5000);
+    setInterval(atualizarCronometros, 1000);
+  </script>
+</body>
+</html>

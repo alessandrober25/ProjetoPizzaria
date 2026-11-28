@@ -3,6 +3,7 @@ import psycopg
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 
+
 load_dotenv()
 mcp = FastMCP("PizzariaBalcao")
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -74,6 +75,25 @@ def cancelar_pedido(pedido_id: int) -> str:
     except Exception as e:
         return f"Erro ao cancelar pedido. {e}"
 
+@mcp.tool()
+def consultar_prazo_estimado() -> dict:
+    """Calcula o tempo dinâmico de preparo na cozinha e o prazo total de entrega com base na fila atual de pedidos ativos."""
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM pedidos
+                WHERE status NOT IN ('Entregue', 'Cancelado', 'Pronto p/ Entrega')
+            """)
+            fila = cursor.fetchone()[0]
+
+    preparo_minutos = 15 + max(0, fila - 1) * 3
+    entrega_minutos = preparo_minutos + 15
+    return {
+        "pedidos_na_fila": fila,
+        "preparo_cozinha_min": preparo_minutos,
+        "prazo_total_entrega_min": entrega_minutos
+    }
 
 if __name__ == "__main__":
     mcp.run()

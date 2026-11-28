@@ -39,6 +39,8 @@ async def iniciar():
             "dúvidas sobre o cardápio, preços, prazos e gerenciamento de pedidos "
             "(registrar, consultar, atualizar ou cancelar). Recuse educadamente "
             "assuntos fora da pizzaria."
+            "Sempre que o cliente perguntar sobre prazo ou finalizar um pedido," 
+            "chame consultar_prazo_estimado() para informar o tempo atualizado conforme a fila da cozinha."
     )
 
 def get_db_connection():
@@ -54,9 +56,20 @@ async def pagina_inicial():
 def listar_pedidos():
     with get_db_connection() as conn:
         with conn.cursor() as cursor:
-            cursor.execute("SELECT id, cliente, sabor, tamanho, valor_total, quantidade, status FROM pedidos ORDER BY id ASC")
+            cursor.execute("""
+                SELECT id, cliente, sabor, tamanho, valor_total, quantidade, status, criado_em
+                FROM pedidos
+                WHERE status NOT IN ('Entregue', 'Cancelado', 'Pronto p/ Entrega')
+                ORDER BY id ASC
+            """)
             pedidos = cursor.fetchall()
-            return {"pedidos": pedidos}
+
+            qtd_fila = len(pedidos)
+            preparo_min = 15 + max(0, qtd_fila - 1) * 3
+            return {
+                "pedidos": pedidos,
+                "tempo_limite_segundos": preparo_min * 60
+            }
 
 @app.get("/cozinha")
 async def pagina_cozinha():
