@@ -1,0 +1,45 @@
+=== ÁREAS DE ENTREGA — SENAC PIZZARIA ===
+
+A Senac Pizzaria está localizada em Santo Amaro e realiza entregas na Zona Sul e bairros selecionados da Zona Oeste de São Paulo.
+O prazo de entrega após o preparo é de aproximadamente 15 a 30 minutos, dependendo da distância e do trânsito.
+
+--- SANTO AMARO E ENTORNO IMEDIATO (sede) ---
+Taxa de entrega: R$ 5,00
+Bairros atendidos: Santo Amaro, Alto da Boa Vista, Chácara Santo Antônio, Granja Julieta,
+Vila Cruzeiro, Socorro, Largo Treze, Jardim Marajoara, Veleiros, Jurubatuba.
+
+--- BROOKLIN, CAMPO BELO E MOEMA ---
+Taxa de entrega: R$ 7,00
+Bairros atendidos: Brooklin Paulista, Brooklin Novo, Campo Belo, Vila Olímpia,
+Moema, Indianópolis, Planalto Paulista, Aeroporto.
+
+--- MORUMBI E VILA ANDRADE ---
+Taxa de entrega: R$ 8,00
+Bairros atendidos: Morumbi, Vila Andrade, Panamby, Jardim Sul, Real Parque,
+Vila Sônia, Portal do Morumbi, Jardim Guedala.
+
+--- INTERLAGOS E CIDADE DUTRA ---
+Taxa de entrega: R$ 8,00
+Bairros atendidos: Interlagos, Cidade Dutra, Jardim Satélite, Rio Bonito,
+Autódromo, Jardim Ipanema, Veleiros Sul.
+
+--- JABAQUARA E SAÚDE ---
+Taxa de entrega: R$ 9,00
+Bairros atendidos: Jabaquara, Saúde, Vila Mariana, Mirandópolis, Conceição,
+Jardim Prudência, Cidade Ademar, Vila Mascote.
+
+--- CAPÃO REDONDO E CAMPO LIMPO ---
+Taxa de entrega: R$ 10,00
+Bairros atendidos: Campo Limpo, Capão Redondo, Jardim São Luís, Piraporinha,
+Jardim Ângela (próximo ao Terminal Guarapiranga).
+
+--- INFORMAÇÕES GERAIS DE ENTREGA ---
+
+Pedido mínimo para entrega: R$ 45,00 (não inclui taxa de entrega).
+A taxa de entrega é fixa por região, independentemente do valor do pedido.
+Não realizamos entregas fora das áreas listadas acima.
+Para verificar se seu endereço está dentro da área de entrega, informe o bairro ao assistente.
+Em casos de dúvida sobre a área, o assistente pode confirmar antes de registrar o pedido.
+
+Regiões sem cobertura no momento: Zona Norte, Zona Leste, Centro histórico,
+Guarulhos, Osasco e Região do ABC Paulista.

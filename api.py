@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from html import escape
 import psycopg
@@ -10,6 +11,8 @@ from pydantic import BaseModel
 from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
 from core.atendente import consultar_cardapio
 
 load_dotenv()
@@ -19,12 +22,43 @@ class MessageRequest(BaseModel):
     message: str
 
 historicos_whatsapp = {}
+historicos_telegram = {}
 historico = []
 agent = None
+tg_app = None
+
+# == Handlers do Telegram ==
+
+async def tg_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_id = update.effective_chat.id
+    historicos_telegram[chat_id] = []
+    await update.message.reply_text("Olá! Bem-vindo à Senac Pizzaria 🍕\nComo posso ajudar com seu pedido hoje?")
+
+async def tg_responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_id = update.effective_chat.id
+    texto = update.message.text.strip()
+
+    if chat_id not in historicos_telegram:
+        historicos_telegram[chat_id] = []
+
+    if texto.lower() in ("nova conversa", "reiniciar", "limpar"):
+        historicos_telegram[chat_id].clear()
+        await update.message.reply_text("Conversa reiniciada! Como posso ajudar?")
+        return
+
+    historicos_telegram[chat_id].append(("user", texto))
+    resposta = await agent.ainvoke({"messages": historicos_telegram[chat_id]})
+    historicos_telegram[chat_id] = resposta["messages"]
+
+    texto_bruto = resposta["messages"][-1].text
+    texto_html = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", escape(texto_bruto))
+    await update.message.reply_text(texto_html, parse_mode="HTML")
+
+# == Ciclo de vida do FastAPI (Agente MCP + Telegram) ==
 
 @app.on_event("startup")
 async def iniciar():
-    global agent
+    global agent, tg_app
     llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
     client = MultiServerMCPClient({
         "pizzaria": {
@@ -38,14 +72,36 @@ async def iniciar():
         model=llm,
         tools=[consultar_cardapio] + ferramentas_mcp,
         system_prompt=(
-            "Você é o atendente virtual da pizzaria. Ajude os clientes apenas com "
-            "dúvidas sobre o cardápio, preços, prazos e gerenciamento de pedidos "
-            "(registrar, consultar, atualizar ou cancelar). Recuse educadamente "
-            "assuntos fora da pizzaria. "
+            "Você é o atendente virtual da Senac Pizzaria. Ajude os clientes apenas com "
+            "dúvidas sobre o cardápio, promoções, áreas e taxas de entrega, horário/FAQ e "
+            "gerenciamento de pedidos (registrar, consultar, atualizar ou cancelar). "
+            "Use sempre a ferramenta consultar_cardapio para verificar sabores, preços, "
+            "promoções vigentes, bairros atendidos e regras da pizzaria antes de responder. "
+            "Recuse educadamente assuntos fora da pizzaria. "
             "Sempre que o cliente perguntar sobre prazo ou finalizar um pedido, "
             "chame consultar_prazo_estimado() para informar o tempo atualizado conforme a fila da cozinha."
         )
     )
+
+    token_tg = os.getenv("TELEGRAM_BOT_TOKEN")
+    if token_tg:
+        try:
+            tg_app = ApplicationBuilder().token(token_tg).build()
+            tg_app.add_handler(CommandHandler("start", tg_start))
+            tg_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, tg_responder))
+            await tg_app.initialize()
+            await tg_app.start()
+            await tg_app.updater.start_polling(drop_pending_updates=True)
+        except Exception as e:
+            print(f"Aviso ao iniciar Telegram: {e}")
+            tg_app = None
+
+@app.on_event("shutdown")
+async def encerrar():
+    if tg_app:
+        await tg_app.updater.stop()
+        await tg_app.stop()
+        await tg_app.shutdown()
 
 def get_db_connection():
     return psycopg.connect(os.getenv("DATABASE_URL"), row_factory=dict_row)

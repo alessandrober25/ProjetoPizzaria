@@ -1,11 +1,85 @@
-=== CARDÁPIO PIZZARIA ===
-- Margherita: Molho de tomate, mussarela, manjericão fresco. (Média: R$ 45,00 | Grande: R$ 58,00)
-- Portuguesa: Molho de tomate, muçarela, presunto, ovos cozidos, cebola, azeitonas e orégano. (Média: 47,00 | Grande: 60,00)
-- Calabresa: Molho de tomate, muçarela, linguiça calabresa fatiada, cebola e orégano. (Média: R$ 45,00 | Grande: R$ 58,00)
-- Quatro Queijos: Molho de tomate, muçarela, provolone, parmesão e requeijão cremoso. (Média: R$ 45,00 | Grande: R$ 58,00)
-- Frango com Catupiry: Molho de tomate, frango desfiado temperado, requeijão cremoso tipo Catupiry e orégano. (Média: R$ 45,00 | Grande: R$ 58,00)
+=== PERGUNTAS FREQUENTES — SENAC PIZZARIA ===
 
+--- FUNCIONAMENTO E LOCALIZAÇÃO ---
 
-=== REGRAS E TAXAS ===
-- Taxa de entrega: R$ 5,00
-- Tempo de preparo: 45 min.
+Onde fica a pizzaria?
+Nossa unidade fica em Santo Amaro, na Zona Sul de São Paulo (próximo ao Centro Universitário Senac e à Av. Engenheiro Eusébio Stevaux).
+
+Qual o horário de funcionamento?
+Funcionamos de terça a domingo, das 18h às 23h. Não abrimos às segundas-feiras.
+
+Vocês funcionam em feriados?
+Sim, funcionamos normalmente em feriados. Em datas especiais como Natal e Ano Novo, o horário pode ser estendido até 00h.
+
+Tem opção de retirada no local?
+Sim. O cliente pode retirar o pedido diretamente no balcão em Santo Amaro sem pagar taxa de entrega. O prazo de preparo continua o mesmo.
+
+Vocês fazem reservas?
+Não trabalhamos com reservas. O atendimento é exclusivamente por delivery e retirada no balcão.
+
+--- PEDIDOS ---
+
+Como faço um pedido?
+Você pode pedir diretamente por este chat. Informe os sabores, tamanhos e seu nome. O assistente registra o pedido na cozinha automaticamente.
+
+Posso fazer mais de um sabor na mesma pizza?
+Sim! Aceitamos até dois sabores por pizza. O preço cobrado é o da pizza de maior valor.
+
+Posso personalizar os ingredientes?
+Sim, é possível retirar ingredientes. Adição de ingredientes extras tem custo de R$ 5,00 por item.
+
+Qual o pedido mínimo para delivery?
+O pedido mínimo para entrega é de R$ 45,00, não incluindo a taxa de entrega.
+
+Posso cancelar meu pedido?
+O cancelamento é aceito em até 5 minutos após o registro do pedido. Depois disso, o pedido já estará em preparo.
+
+Como acompanho o status do meu pedido?
+Você pode perguntar ao assistente a qualquer momento. Ele consulta a fila da cozinha e informa o tempo estimado atualizado.
+
+--- PAGAMENTO ---
+
+Quais formas de pagamento são aceitas?
+Aceitamos PIX, cartão de crédito, cartão de débito, vale-refeição (Alelo, Sodexo/Pluxee, Ticket, VR) e dinheiro. Para pagamento em dinheiro, informe se precisará de troco.
+
+O pagamento é feito na hora do pedido ou na entrega?
+O pagamento é realizado na entrega ou na retirada no balcão, seja em dinheiro, maquininha ou QR Code PIX.
+
+Tem taxa de serviço?
+Não cobramos taxa de serviço. A única taxa adicional é a de entrega, conforme a área.
+
+--- TEMPO DE ENTREGA ---
+
+Quanto tempo demora para chegar meu pedido?
+O tempo varia conforme a fila da cozinha. Em média, são 15 minutos de preparo mais 15 minutos de entrega. O assistente informa o prazo atualizado ao finalizar o pedido.
+
+O prazo pode variar?
+Sim. Em horários de pico (sexta, sábado e domingo após as 19h30) o tempo de preparo pode ser um pouco maior.
+
+--- ALERGÊNICOS E RESTRIÇÕES ---
+
+Vocês têm opções sem glúten?
+Ainda não oferecemos massa sem glúten. Estamos desenvolvendo essa opção para breve.
+
+Vocês têm opções veganas?
+Sim! Temos três pizzas 100% veganas: Vegana Clássica, Vegana Mediterrânea e Vegana BBQ de Cogumelos. Nenhuma delas usa ingredientes de origem animal.
+
+Vocês têm opções sem lactose?
+As pizzas veganas não contêm lactose. Para as demais, não temos versão sem lactose no momento.
+
+Quais pizzas contêm ovos?
+Apenas a Portuguesa contém ovos em sua composição.
+
+Quais pizzas contêm frutos do mar ou peixes?
+A Napolitana contém anchovas e o Salmão contém salmão defumado.
+
+--- QUALIDADE ---
+
+A massa é feita na hora?
+Sim. Nossa massa é fermentada por 24 horas e aberta na hora do pedido.
+
+O molho é industrializado?
+Não. Nosso molho de tomate é artesanal, feito com tomates pelados importados, alho e azeite.
+
+Qual o tamanho das pizzas?
+A pizza Média tem aproximadamente 30cm (6 fatias) e a Grande tem aproximadamente 35cm (8 fatias).

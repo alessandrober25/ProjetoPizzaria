@@ -43,7 +43,7 @@ def listar_pedidos() -> str:
     
 @mcp.tool()
 def atualizar_status_pedido(pedido_id: int, novo_status: str) -> str:
-    """Atualiza o status de um pedido específico na cozinha. Como exemplo: 'Em preparo', 'Pronto para entrega', 'Entregue'."""
+    """Atualiza o status de um pedido específico na cozinha. Como exemplo: 'Em preparo', 'Pronto p/ Entrega', 'Entregue'."""
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             with conn.cursor() as cursor:
