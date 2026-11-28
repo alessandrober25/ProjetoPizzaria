@@ -2,91 +2,319 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Senac Pizzaria Bot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forneria Senac — Operação & Atendimento IA</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fraunces', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #09090B;
+      color: #F4F4F5;
+    }
+    .font-display { font-family: var(--font-display); }
+    .font-mono-tech { font-family: var(--font-mono); }
+
+    /* Padrão geométrico sutil para o fundo do chat sem depender de imagens externas */
+    .wa-canvas {
+      background-color: #EAE4DA;
+      background-image: radial-gradient(#C8BFA8 0.85px, transparent 0.85px);
+      background-size: 18px 18px;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.25); border-radius: 9999px; }
+  </style>
 </head>
-<body class="bg-stone-100 h-screen flex flex-col items-center justify-center p-4">
-  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-lg flex flex-col h-[85vh] overflow-hidden">
-    
-    <!-- Cabeçalho -->
-    <div class="bg-red-600 text-white p-4 flex justify-between items-center">
-      <h1 class="font-bold text-lg">Senac Pizzaria Bot</h1>
-      <button onclick="limparChat()" class="text-xs bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded-lg">
-        Nova Conversa
-      </button>
+<body class="h-screen flex overflow-hidden selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- SIDEBAR ARTESANAL / DARK EDITORIAL -->
+  <aside class="w-72 bg-[#0E0E11] border-r border-zinc-800/80 flex flex-col justify-between shrink-0">
+    <div>
+      <!-- Identidade da Marca (Monograma SVG customizado) -->
+      <div class="p-6 border-b border-zinc-800/80">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-600/10 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 3C7.5 3 3.7 5.6 2 9.4L12 21L22 9.4C20.3 5.6 16.5 3 12 3Z" stroke-linejoin="round"/>
+              <circle cx="10.5" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+              <circle cx="14.5" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+              <circle cx="11.5" cy="15" r="1.1" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-amber-400/90 block">Forneria Digital</span>
+            <h1 class="font-display text-lg font-semibold tracking-tight text-zinc-100 leading-tight">Senac Pizzaria</h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação Principal -->
+      <div class="p-4">
+        <span class="px-3 text-[10px] font-mono-tech uppercase tracking-[0.18em] text-zinc-500 block mb-2.5">
+          Módulos do Sistema
+        </span>
+
+        <nav class="space-y-1.5">
+          <button
+            id="nav-whatsapp"
+            onclick="trocarTela('whatsapp')"
+            class="w-full group flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-zinc-900 text-zinc-100 border border-zinc-700/80 shadow-sm"
+          >
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-emerald-400 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Canal WhatsApp</span>
+            </span>
+            <span id="dot-whatsapp" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button
+            id="nav-cozinha"
+            onclick="trocarTela('cozinha')"
+            class="w-full group flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border border-transparent"
+          >
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-zinc-400 group-hover:text-amber-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="14" rx="2"/>
+                <path d="M8 21h8M12 18v3M7 9h4M7 13h10" stroke-linecap="round"/>
+              </svg>
+              <span>Monitor de Cozinha</span>
+            </span>
+            <span id="dot-cozinha" class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+        </nav>
+      </div>
     </div>
 
-    <!-- Área das mensagens -->
-    <div id="mensagens" class="flex-1 p-4 overflow-y-auto space-y-3 bg-stone-50"></div>
+    <!-- Rodapé Técnico (Arquitetura & Ações) -->
+    <div class="p-4 border-t border-zinc-800/80 space-y-3">
+      <div class="rounded-xl bg-zinc-900/70 border border-zinc-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">Telemetria</span>
+          <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            ONLINE
+          </span>
+        </div>
+        <div class="space-y-1 text-xs text-zinc-400">
+          <div class="flex justify-between">
+            <span>Orquestração</span>
+            <span class="font-mono-tech text-zinc-200">LangGraph + MCP</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Canal Externo</span>
+            <span class="font-mono-tech text-sky-400">Telegram Polling</span>
+          </div>
+        </div>
+      </div>
 
-    <!-- Formulário de envio -->
-    <form id="form-chat" class="p-3 border-t flex gap-2 bg-white">
-      <input id="input-msg" type="text" placeholder="Peça sua pizza ou tire dúvidas..." required
-             class="flex-1 border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500" />
-      <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl font-medium">
-        Enviar
+      <button
+        onclick="limparConversa()"
+        class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-rose-950/40 text-zinc-300 hover:text-rose-300 border border-zinc-800 hover:border-rose-900/60 transition-all"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Reiniciar Sessão IA</span>
       </button>
-    </form>
-  </div>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#09090B] relative">
+
+    <!-- TELA 1: SIMULADOR WHATSAPP PREMIUM -->
+    <section id="tela-whatsapp" class="flex-1 flex items-center justify-center p-6">
+      <!-- Moldura estilo dispositivo -->
+      <div class="w-full max-w-[460px] h-full max-h-[86vh] rounded-[28px] bg-zinc-900 p-2 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] border border-zinc-800/90 flex flex-col">
+        <div class="flex-1 rounded-[22px] overflow-hidden flex flex-col wa-canvas">
+
+          <!-- Cabeçalho WhatsApp Business -->
+          <header class="bg-[#0B5D4E] text-white px-4 py-3.5 flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-[#073E34] border border-emerald-400/30 flex items-center justify-center text-amber-300 font-display font-bold text-sm">
+                SP
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h2 class="font-semibold text-sm tracking-tight text-white">Senac Pizzaria</h2>
+                  <!-- Selo verificado SVG -->
+                  <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.8 4.2L18.3 3.8L19.5 7.2L22.5 9.2L21.5 12.6L22.5 16L19.5 18L18.3 21.4L14.8 21L12 23.2L9.2 21L5.7 21.4L4.5 18L1.5 16L2.5 12.6L1.5 9.2L4.5 7.2L5.7 3.8L9.2 4.2L12 2ZM10.4 15.6L16.8 9.2L15.4 7.8L10.4 12.8L8.2 10.6L6.8 12L10.4 15.6Z"/>
+                  </svg>
+                </div>
+                <span id="status-wa" class="text-[11px] text-emerald-100/90 block leading-none mt-0.5">online</span>
+              </div>
+            </div>
+
+            <span class="font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/20 text-emerald-100 border border-white/10">
+              Agente IA
+            </span>
+          </header>
+
+          <!-- Feed de Mensagens -->
+          <div id="box-whatsapp" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <div class="flex justify-center">
+              <span class="text-[11px] font-medium text-stone-600 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
+                Atendimento automatizado via MCP
+              </span>
+            </div>
+
+            <div class="flex justify-start">
+              <div class="bg-white text-zinc-800 text-[13.5px] leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[84%] border border-stone-200/70">
+                Olá. Bem-vindo à <b>Senac Pizzaria</b>.<br>
+                Posso apresentar nosso cardápio artesanal, calcular o tempo estimado da cozinha ou registrar o seu pedido.
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de Envio -->
+          <form onsubmit="enviarMensagem(event)" class="bg-[#F4F1EA] border-t border-stone-300/60 px-3 py-2.5 flex items-center gap-2">
+            <input
+              id="input-whatsapp"
+              type="text"
+              placeholder="Escreva sua mensagem..."
+              autocomplete="off"
+              class="flex-1 bg-white text-zinc-900 placeholder:text-zinc-400 rounded-full px-4 py-2.5 text-[13.5px] outline-none border border-stone-200 focus:border-emerald-600 transition"
+              required
+            />
+            <button
+              type="submit"
+              aria-label="Enviar mensagem"
+              class="bg-[#0B5D4E] hover:bg-[#08473C] text-white w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition active:scale-95 shrink-0"
+            >
+              <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 2: MONITOR DE COZINHA (KDS) -->
+    <section id="tela-cozinha" class="hidden flex-1 flex flex-col h-full">
+      <iframe id="iframe-cozinha" src="/cozinha" class="w-full h-full border-0"></iframe>
+    </section>
+
+  </main>
 
   <script>
-    const caixaMensagens = document.getElementById("mensagens");
-    const form = document.getElementById("form-chat");
-    const input = document.getElementById("input-msg");
+    function trocarTela(alvo) {
+      const secWa = document.getElementById("tela-whatsapp");
+      const secCoz = document.getElementById("tela-cozinha");
+      const btnWa = document.getElementById("nav-whatsapp");
+      const btnCoz = document.getElementById("nav-cozinha");
+      const dotWa = document.getElementById("dot-whatsapp");
+      const dotCoz = document.getElementById("dot-cozinha");
 
-    function formatarMarkdown(texto) {
+      const classeAtiva = "w-full group flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-zinc-900 text-zinc-100 border border-zinc-700/80 shadow-sm";
+      const classeInativa = "w-full group flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border border-transparent";
+
+      if (alvo === "whatsapp") {
+        secWa.classList.remove("hidden");
+        secCoz.classList.add("hidden");
+        btnWa.className = classeAtiva;
+        btnCoz.className = classeInativa;
+        dotWa.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        dotCoz.className = "w-1.5 h-1.5 rounded-full bg-transparent";
+      } else {
+        secWa.classList.add("hidden");
+        secCoz.classList.remove("hidden");
+        btnCoz.className = classeAtiva;
+        btnWa.className = classeInativa;
+        dotCoz.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        dotWa.className = "w-1.5 h-1.5 rounded-full bg-transparent";
+        const iframe = document.getElementById("iframe-cozinha");
+        iframe.src = iframe.src;
+      }
+    }
+
+    function formatarTexto(texto) {
       return texto
-        .replace(/```([\s\S]*?)```/g, '<pre class="bg-stone-200 p-2 rounded-lg overflow-x-auto"><code>$1</code></pre>')
-        .replace(/`([^`]+)`/g, '<code class="bg-stone-200 px-1 rounded">$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-        .replace(/~~([^~]+)~~/g, '<del>$1</del>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-blue-600 underline">$1</a>');
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+        .replace(/\*(.*?)\*/g, "<b>$1</b>")
+        .replace(/\n/g, "<br>");
     }
 
-    function adicionarBalao(texto, remetente, id = "") {
-      const div = document.createElement("div");
-      if (id) div.id = id;
-      div.className = remetente === "user"
-        ? "ml-auto bg-red-600 text-white p-3 rounded-2xl max-w-[80%] whitespace-pre-line"
-        : "mr-auto bg-white border text-stone-800 p-3 rounded-2xl max-w-[80%] whitespace-pre-line shadow-sm";
-     
-      div.innerHTML = remetente === "bot" ? formatarMarkdown(texto) : texto;
-      caixaMensagens.appendChild(div);
-      caixaMensagens.scrollTop = caixaMensagens.scrollHeight;
+    function horaAtual() {
+      return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     }
 
-    form.addEventListener("submit", async (e) => {
+    function adicionarBalao(texto, remetente) {
+      const box = document.getElementById("box-whatsapp");
+      const wrapper = document.createElement("div");
+      wrapper.className = remetente === "user" ? "flex justify-end" : "flex justify-start";
+
+      const balao = document.createElement("div");
+      balao.className = remetente === "user"
+        ? "bg-[#D9FDD3] text-zinc-900 text-[13.5px] leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-tr-sm shadow-sm max-w-[84%] border border-emerald-200/80"
+        : "bg-white text-zinc-800 text-[13.5px] leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[84%] border border-stone-200/70";
+
+      balao.innerHTML = `
+        <div>${formatarTexto(texto)}</div>
+        <div class="text-[10px] text-zinc-400 text-right mt-1 font-mono-tech">${horaAtual()}</div>
+      `;
+      wrapper.appendChild(balao);
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function enviarMensagem(e) {
       e.preventDefault();
-      const texto = input.value.trim();
-      if (!texto) return;
+      const input = document.getElementById("input-whatsapp");
+      const status = document.getElementById("status-wa");
+      const mensagem = input.value.trim();
+      if (!mensagem) return;
 
-      adicionarBalao(texto, "user");
+      adicionarBalao(mensagem, "user");
       input.value = "";
+      status.textContent = "digitando...";
 
-      adicionarBalao("...", "bot", "digitando");
-      
-      await fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: texto })
-      })
-      .then(response => response.json())
-        .then(data => {
-          
-          document.getElementById("digitando").remove()
-          adicionarBalao(data.response, "bot");
-        })
-        .catch(error => {
-          document.getElementById("digitando").remove()
-          console.error("Erro ao enviar mensagem:", error);
-          adicionarBalao("Desculpe, ocorreu um erro. Tente novamente.", "bot");
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: mensagem })
         });
-    });
-    async function limparChat() {
+        const dados = await res.json();
+        adicionarBalao(dados.response || "Sem resposta do servidor.", "bot");
+      } catch (err) {
+        adicionarBalao("Falha de comunicação com o servidor da pizzaria.", "bot");
+      } finally {
+        status.textContent = "online";
+      }
+    }
+
+    async function limparConversa() {
       await fetch("/limpar_historico", { method: "POST" });
-      caixaMensagens.innerHTML = "";
-    } 
+      document.getElementById("box-whatsapp").innerHTML = `
+        <div class="flex justify-center">
+          <span class="text-[11px] font-medium text-stone-600 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
+            Nova sessão iniciada
+          </span>
+        </div>
+        <div class="flex justify-start">
+          <div class="bg-white text-zinc-800 text-[13.5px] leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[84%] border border-stone-200/70">
+            Histórico limpo. Como posso ajudar com o seu pedido?
+          </div>
+        </div>`;
+    }
   </script>
 </body>
-</html> 
+</html>
