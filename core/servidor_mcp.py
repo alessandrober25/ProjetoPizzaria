@@ -10,23 +10,36 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 @mcp.tool()
 def registrar_pedido(
-    cliente: str, sabor: str, tamanho: str, valor_total: float, quantidade: int,
-    ) -> str:
-    """Registra um novo pedido de pizza na cozinha e retorna o número do pedido."""
-    
+    cliente: str,
+    sabor: str,
+    tamanho: str,
+    valor_total: float,
+    quantidade: int,
+    observacoes: str = "",
+) -> str:
+    """Registra um novo pedido na cozinha. Exige o nome real do cliente (nunca use nomes genéricos)."""
+    nomes_invalidos = {"", "cliente", "padrao", "padrão", "anonimo", "anônimo", "nao informado", "não informado"}
+    if cliente.strip().lower() in nomes_invalidos:
+        return "ERRO DE VALIDAÇÃO: Nome do cliente não informado. Pergunte o nome real do cliente e confirme entrega/retirada antes de registrar o pedido."
+
     try:
-        with psycopg.connect(DATABASE_URL) as conn:
+        with psycopg.connect(os.getenv("DATABASE_URL")) as conn:
             with conn.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO pedidos (cliente, sabor, tamanho, valor_total, quantidade) VALUES (%s, %s, %s , %s, %s) RETURNING id",
-                    (cliente, sabor, tamanho, valor_total, quantidade)
+                    """
+                    INSERT INTO pedidos (cliente, sabor, tamanho, valor_total, quantidade, status, observacoes)
+                    VALUES (%s, %s, %s, %s, %s, 'Recebido', %s)
+                    RETURNING id
+                    """,
+                    (cliente.strip(), sabor, tamanho, valor_total, quantidade, observacoes)
                 )
                 novo_pedido = cursor.fetchone()[0]
                 conn.commit()
-        return f"Pedido #{novo_pedido} registrado com suceesso para o cliente {cliente}. ({quantidade}x {sabor} - {tamanho})."
+        return f"Pedido #{novo_pedido} registrado com sucesso para {cliente}. ({quantidade}x {sabor} - {tamanho})."
     except Exception as e:
-        return f"Erro ao registrar pedido. {e}"
-
+        print(f"[ERRO MCP registrar_pedido]: {e}", flush=True)
+        return f"Erro ao registrar pedido: {e}"
+    
 @mcp.tool()
 def listar_pedidos() -> str:
     """Lista todos os pedidos registrados na cozinha."""
@@ -77,22 +90,19 @@ def cancelar_pedido(pedido_id: int) -> str:
 
 @mcp.tool()
 def consultar_prazo_estimado() -> dict:
-    """Calcula o tempo dinâmico de preparo na cozinha e o prazo total de entrega com base na fila atual de pedidos ativos."""
-    with psycopg.connect(DATABASE_URL) as conn:
+    """Calcula o tempo total estimado em minutos."""
+    with psycopg.connect(os.getenv("DATABASE_URL")) as conn:
         with conn.cursor() as cursor:
             cursor.execute("""
-                SELECT COUNT(*)
+                SELECT COALESCE(SUM(quantidade), 0)
                 FROM pedidos
-                WHERE status NOT IN ('Entregue', 'Cancelado', 'Pronto p/ Entrega')
+                WHERE COALESCE(status, 'Recebido') NOT IN ('Entregue', 'Cancelado', 'Pronto p/ Entrega')
             """)
-            fila = cursor.fetchone()[0]
+            pizzas_ativas = cursor.fetchone()[0]
 
-    preparo_minutos = 15 + max(0, fila - 1) * 3
-    entrega_minutos = preparo_minutos + 15
+    tempo_estimado = 30 + max(0, int(pizzas_ativas) - 1) * 3
     return {
-        "pedidos_na_fila": fila,
-        "preparo_cozinha_min": preparo_minutos,
-        "prazo_total_entrega_min": entrega_minutos
+        "tempo_estimado_min": tempo_estimado
     }
 
 if __name__ == "__main__":
