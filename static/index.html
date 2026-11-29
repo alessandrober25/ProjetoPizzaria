@@ -33,13 +33,23 @@
     ::-webkit-scrollbar-thumb { background: rgba(31, 36, 29, 0.2); border-radius: 9999px; }
   </style>
 </head>
-<body class="h-screen flex overflow-hidden selection:bg-[#B44B27]/20 selection:text-[#1F241D]">
+<body class="h-[100dvh] flex overflow-hidden selection:bg-[#B44B27]/20 selection:text-[#1F241D]">
 
-  <!-- SIDEBAR VERDE-OLIVA ESCURO -->
-  <aside class="w-72 bg-[#1F241D] text-[#F4EFE6] border-r border-[#2E352B] flex flex-col justify-between shrink-0">
+  <!-- OVERLAY ESCURO NO MOBILE QUANDO MENU ESTIVER ABERTO -->
+  <div
+    id="sidebar-overlay"
+    onclick="toggleSidebar(false)"
+    class="fixed inset-0 bg-black/50 z-30 hidden md:hidden transition-opacity"
+  ></div>
+
+  <!-- SIDEBAR VERDE-OLIVA ESCURO (GAVETA NO MOBILE, FIXA NO DESKTOP) -->
+  <aside
+    id="sidebar"
+    class="fixed inset-y-0 left-0 z-40 w-72 bg-[#1F241D] text-[#F4EFE6] border-r border-[#2E352B] flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out"
+  >
     <div>
       <!-- Identidade da Marca -->
-      <div class="p-6 border-b border-[#2E352B]">
+      <div class="p-5 md:p-6 border-b border-[#2E352B] flex items-center justify-between">
         <div class="flex items-center gap-3.5">
           <div class="w-10 h-10 rounded-full bg-[#B44B27] flex items-center justify-center shrink-0 shadow-sm">
             <svg class="w-5 h-5 text-[#F4EFE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -54,6 +64,17 @@
             <h1 class="font-display text-lg font-bold tracking-tight text-[#F4EFE6] leading-tight">Senac Pizzaria</h1>
           </div>
         </div>
+
+        <!-- Botão fechar no mobile -->
+        <button
+          onclick="toggleSidebar(false)"
+          aria-label="Fechar menu"
+          class="md:hidden text-[#A8B0A0] hover:text-white p-1.5 rounded-lg"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
 
       <!-- Navegação Principal -->
@@ -131,39 +152,50 @@
   </aside>
 
   <!-- ÁREA PRINCIPAL EM TELA CHEIA -->
-  <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#F4EFE6] relative">
+  <main class="flex-1 flex flex-col h-full w-full overflow-hidden bg-[#F4EFE6] relative">
 
     <!-- TELA 1: WHATSAPP WEB FULLSCREEN -->
     <section id="tela-whatsapp" class="flex-1 flex flex-col h-full w-full wa-canvas">
 
       <!-- Cabeçalho WhatsApp -->
-      <header class="bg-[#2D3F2E] text-[#F4EFE6] px-6 py-3.5 flex items-center justify-between shadow-sm shrink-0">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-full bg-[#1F2C20] border border-[#5C7A5D]/40 flex items-center justify-center text-[#E5DFD3] font-display font-bold text-sm">
+      <header class="bg-[#2D3F2E] text-[#F4EFE6] px-3.5 md:px-6 py-3 md:py-3.5 flex items-center justify-between shadow-sm shrink-0">
+        <div class="flex items-center gap-2.5 md:gap-3.5">
+          <!-- Botão Menu Mobile -->
+          <button
+            onclick="toggleSidebar(true)"
+            aria-label="Abrir menu"
+            class="md:hidden text-[#F4EFE6] hover:bg-black/20 p-2 rounded-lg -ml-1"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <div class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#1F2C20] border border-[#5C7A5D]/40 flex items-center justify-center text-[#E5DFD3] font-display font-bold text-xs md:text-sm shrink-0">
             SP
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-semibold text-base tracking-tight text-white">Senac Pizzaria</h2>
-              <svg class="w-4 h-4 text-[#8FC486]" viewBox="0 0 24 24" fill="currentColor">
+            <div class="flex items-center gap-1.5 md:gap-2">
+              <h2 class="font-semibold text-sm md:text-base tracking-tight text-white">Senac Pizzaria</h2>
+              <svg class="w-4 h-4 text-[#8FC486] shrink-0" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L14.8 4.2L18.3 3.8L19.5 7.2L22.5 9.2L21.5 12.6L22.5 16L19.5 18L18.3 21.4L14.8 21L12 23.2L9.2 21L5.7 21.4L4.5 18L1.5 16L2.5 12.6L1.5 9.2L4.5 7.2L5.7 3.8L9.2 4.2L12 2ZM10.4 15.6L16.8 9.2L15.4 7.8L10.4 12.8L8.2 10.6L6.8 12L10.4 15.6Z"/>
               </svg>
             </div>
-            <span id="status-wa" class="text-xs text-[#B7CEB6] flex items-center gap-1.5 leading-none mt-0.5">
+            <span id="status-wa" class="text-[11px] md:text-xs text-[#B7CEB6] flex items-center gap-1.5 leading-none mt-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#78B16F]"></span>
               online
             </span>
           </div>
         </div>
 
-        <span class="font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1 rounded-full bg-black/20 text-[#DCE4D2] border border-white/10">
+        <span class="hidden sm:inline-block font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1 rounded-full bg-black/20 text-[#DCE4D2] border border-white/10">
           AGENTE IA • ATENDIMENTO AUTOMATIZADO
         </span>
       </header>
 
-      <!-- Feed de Mensagens (Atendente no limite esquerdo, Cliente no limite direito) -->
-      <div id="box-whatsapp" class="flex-1 overflow-y-auto px-6 py-6">
-        <div id="mensagens-container" class="w-full space-y-3.5">
+      <!-- Feed de Mensagens -->
+      <div id="box-whatsapp" class="flex-1 overflow-y-auto px-3.5 md:px-6 py-4 md:py-6">
+        <div id="mensagens-container" class="w-full space-y-3 md:space-y-3.5">
           <div class="flex justify-center">
             <span class="text-[11px] font-medium text-[#5E584D] bg-[#FBF9F5]/95 px-3.5 py-1 rounded-full shadow-sm border border-[#E0D8C8]">
               Atendimento automatizado via MCP
@@ -171,7 +203,7 @@
           </div>
 
           <div class="flex justify-start">
-            <div class="bg-[#FBF9F5] text-[#1F241D] text-[14px] leading-relaxed px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm max-w-[65%] border border-[#E0D8C8]">
+            <div class="bg-[#FBF9F5] text-[#1F241D] text-[13.5px] md:text-[14px] leading-relaxed px-3.5 md:px-4 py-2.5 md:py-3 rounded-2xl rounded-tl-sm shadow-sm max-w-[85%] md:max-w-[65%] border border-[#E0D8C8]">
               Olá. Bem-vindo à <b>Senac Pizzaria</b>.<br>Posso apresentar nosso cardápio artesanal, tirar dúvidas sobre entregas e promoções ou registrar o seu pedido.
             </div>
           </div>
@@ -179,19 +211,19 @@
       </div>
 
       <!-- Barra de Envio Full Width -->
-      <form onsubmit="enviarMensagem(event)" class="bg-[#E5DEC9] border-t border-[#D4CBB7] px-6 py-3 shrink-0">
-        <div class="w-full flex items-end gap-3">
+      <form onsubmit="enviarMensagem(event)" class="bg-[#E5DEC9] border-t border-[#D4CBB7] px-3 md:px-6 py-2.5 md:py-3 shrink-0">
+        <div class="w-full flex items-end gap-2 md:gap-3">
           <textarea
             id="input-whatsapp"
             rows="1"
-            placeholder="Escreva sua mensagem... (Shift+Enter para pular linha)"
-            class="flex-1 bg-[#FBF9F5] text-[#1F241D] placeholder:text-[#8A8377] rounded-2xl px-4 py-3 text-[14px] outline-none border border-[#D4CBB7] focus:border-[#2D3F2E] transition resize-none max-h-32 overflow-y-auto leading-snug shadow-sm"
+            placeholder="Escreva sua mensagem..."
+            class="flex-1 bg-[#FBF9F5] text-[#1F241D] placeholder:text-[#8A8377] rounded-2xl px-3.5 md:px-4 py-2.5 md:py-3 text-[14px] outline-none border border-[#D4CBB7] focus:border-[#2D3F2E] transition resize-none max-h-32 overflow-y-auto leading-snug shadow-sm"
             required
           ></textarea>
           <button
             type="submit"
             aria-label="Enviar mensagem"
-            class="bg-[#2D3F2E] hover:bg-[#1F2C20] text-[#F4EFE6] w-11 h-11 rounded-full flex items-center justify-center shadow-sm transition active:scale-95 shrink-0"
+            class="bg-[#2D3F2E] hover:bg-[#1F2C20] text-[#F4EFE6] w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center shadow-sm transition active:scale-95 shrink-0"
           >
             <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -204,13 +236,39 @@
 
     <!-- TELA 2: MONITOR DE COZINHA (KDS FULLSCREEN) -->
     <section id="tela-cozinha" class="hidden flex-1 flex flex-col h-full w-full">
-      <iframe id="iframe-cozinha" src="/cozinha" class="w-full h-full border-0"></iframe>
+      <!-- Barra Superior Mobile para abrir o menu também na tela da cozinha -->
+      <div class="md:hidden bg-[#1F241D] text-[#F4EFE6] px-3.5 py-2.5 flex items-center justify-between border-b border-[#2E352B] shrink-0">
+        <button
+          onclick="toggleSidebar(true)"
+          class="flex items-center gap-2 text-xs font-medium text-[#F4EFE6] bg-[#272D24] px-3 py-1.5 rounded-lg border border-[#363E32]"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <span class="font-display text-sm font-bold text-[#F4EFE6]">Senac Pizzaria • KDS</span>
+      </div>
+
+      <iframe id="iframe-cozinha" src="/cozinha" class="w-full flex-1 border-0"></iframe>
     </section>
 
   </main>
 
   <script>
     const inputWa = document.getElementById("input-whatsapp");
+
+    function toggleSidebar(abrir) {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      if (abrir) {
+        sidebar.classList.remove("-translate-x-full");
+        overlay.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        overlay.classList.add("hidden");
+      }
+    }
 
     inputWa.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -252,6 +310,8 @@
         const iframe = document.getElementById("iframe-cozinha");
         iframe.src = iframe.src;
       }
+
+      toggleSidebar(false);
     }
 
     function formatarTexto(texto) {
@@ -275,8 +335,8 @@
 
       const balao = document.createElement("div");
       balao.className = remetente === "user"
-        ? "bg-[#D5E0C5] text-[#1F241D] text-[14px] leading-relaxed px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm max-w-[65%] border border-[#C0CEAE]"
-        : "bg-[#FBF9F5] text-[#1F241D] text-[14px] leading-relaxed px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[65%] border border-[#E0D8C8]";
+        ? "bg-[#D5E0C5] text-[#1F241D] text-[13.5px] md:text-[14px] leading-relaxed px-3.5 md:px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm max-w-[85%] md:max-w-[65%] border border-[#C0CEAE]"
+        : "bg-[#FBF9F5] text-[#1F241D] text-[13.5px] md:text-[14px] leading-relaxed px-3.5 md:px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[85%] md:max-w-[65%] border border-[#E0D8C8]";
 
       balao.innerHTML = `
         <div>${formatarTexto(texto)}</div>
@@ -323,10 +383,11 @@
           </span>
         </div>
         <div class="flex justify-start">
-          <div class="bg-[#FBF9F5] text-[#1F241D] text-[14px] leading-relaxed px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm max-w-[65%] border border-[#E0D8C8]">
+          <div class="bg-[#FBF9F5] text-[#1F241D] text-[13.5px] md:text-[14px] leading-relaxed px-3.5 md:px-4 py-2.5 md:py-3 rounded-2xl rounded-tl-sm shadow-sm max-w-[85%] md:max-w-[65%] border border-[#E0D8C8]">
             Histórico limpo. Como posso ajudar com o seu pedido?
           </div>
         </div>`;
+      toggleSidebar(false);
     }
   </script>
 </body>

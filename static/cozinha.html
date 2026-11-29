@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel da Cozinha — Senac Pizzaria</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,51 +23,51 @@
     .font-mono-tech { font-family: var(--font-mono); }
   </style>
 </head>
-<body class="min-h-screen w-full px-8 py-6 flex flex-col justify-between">
+<body class="min-h-screen w-full px-4 md:px-8 py-4 md:py-6 flex flex-col justify-between">
   <div class="w-full">
 
     <!-- Cabeçalho Editorial -->
-    <div class="flex justify-between items-start mb-6">
+    <div class="flex justify-between items-start mb-5 md:mb-6">
       <div>
         <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B44B27] block mb-1">
           OPERAÇÃO EM TEMPO REAL
         </span>
-        <h1 class="font-display text-3xl font-bold text-[#1F241D] tracking-tight">Painel da Cozinha</h1>
+        <h1 class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] tracking-tight">Painel da Cozinha</h1>
         <p class="text-xs text-[#6B6559] mt-1">Fila de preparo em tempo real</p>
       </div>
     </div>
 
     <!-- Cards de Resumo (KPIs) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <div class="rounded-xl bg-[#EAE3D5] border border-[#DDD4C3] p-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-5 md:mb-6">
+      <div class="rounded-xl bg-[#EAE3D5] border border-[#DDD4C3] p-3.5 md:p-4">
         <span class="text-xs text-[#6B6559] block">Pedidos na fila</span>
-        <span id="kpi-total" class="font-display text-3xl font-bold text-[#1F241D] block mt-1">00</span>
+        <span id="kpi-total" class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] block mt-1">00</span>
         <span id="kpi-detalhe" class="text-[11px] text-[#7A7467] mt-1 block">0 recebidos • 0 em preparo</span>
       </div>
 
-      <div class="rounded-xl bg-[#EAD7CE] border border-[#DEC3B6] p-4">
+      <div class="rounded-xl bg-[#EAD7CE] border border-[#DEC3B6] p-3.5 md:p-4">
         <span class="text-xs text-[#7D4B3B] block">Prioridade de preparo</span>
-        <span id="kpi-prioridade" class="font-display text-3xl font-bold text-[#B44B27] block mt-1">00</span>
+        <span id="kpi-prioridade" class="font-display text-2xl md:text-3xl font-bold text-[#B44B27] block mt-1">00</span>
         <span class="text-[11px] text-[#8E5A49] mt-1 block">Acima de 85% do tempo limite</span>
       </div>
 
-      <div class="rounded-xl bg-[#EAE3D5] border border-[#DDD4C3] p-4">
+      <div class="rounded-xl bg-[#EAE3D5] border border-[#DDD4C3] p-3.5 md:p-4">
         <span class="text-xs text-[#6B6559] block">Tempo limite</span>
-        <span id="kpi-tempo" class="font-display text-3xl font-bold text-[#1F241D] block mt-1">15 min</span>
+        <span id="kpi-tempo" class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] block mt-1">15 min</span>
         <span class="text-[11px] text-[#7A7467] mt-1 block">Referência dinâmica da fila</span>
       </div>
     </div>
 
     <!-- Filtros e Indicador de Atualização -->
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-[#DDD5C5]">
-      <div class="flex items-center gap-2">
-        <button id="filtro-todos" onclick="definirFiltro('todos')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="filtro-todos" onclick="definirFiltro('todos')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition">
           Todos <span id="cnt-todos">0</span>
         </button>
-        <button id="filtro-recebido" onclick="definirFiltro('Recebido')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
+        <button id="filtro-recebido" onclick="definirFiltro('Recebido')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
           Recebidos <span id="cnt-recebido">0</span>
         </button>
-        <button id="filtro-preparo" onclick="definirFiltro('Em preparo')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
+        <button id="filtro-preparo" onclick="definirFiltro('Em preparo')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
           Em preparo <span id="cnt-preparo">0</span>
         </button>
       </div>
@@ -77,17 +78,17 @@
       </span>
     </div>
 
-    <!-- Grade de Cards em Tela Cheia -->
+    <!-- Grade de Cards -->
     <div id="lista-pedidos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
   </div>
 
   <!-- Rodapé Legenda -->
-  <footer class="w-full mt-8 pt-3 border-t border-[#DDD5C5] flex flex-wrap items-center justify-between gap-4 text-[10px] font-mono-tech uppercase tracking-wider text-[#7A7467]">
-    <div class="flex flex-wrap items-center gap-5">
+  <footer class="w-full mt-8 pt-3 border-t border-[#DDD5C5] flex flex-wrap items-center justify-between gap-3 text-[10px] font-mono-tech uppercase tracking-wider text-[#7A7467]">
+    <div class="flex flex-wrap items-center gap-4 md:gap-5">
       <span>TEMPO DECORRIDO</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#4E7A48]"></span> Menos de 50%</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C78528]"></span> De 50% a 85%</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#B44B27]"></span> Acima de 85%</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#4E7A48]"></span> < 50%</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C78528]"></span> 50% a 85%</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#B44B27]"></span> > 85%</span>
     </div>
     <span>FORNERIA SENAC • KDS</span>
   </footer>
@@ -107,9 +108,9 @@
       };
       Object.entries(botoes).forEach(([chave, btn]) => {
         if (chave === filtro) {
-          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition";
+          btn.className = "px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition";
         } else {
-          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition";
+          btn.className = "px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition";
         }
       });
       renderizarPedidos(pedidosCache);
