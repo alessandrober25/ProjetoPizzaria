@@ -17,6 +17,7 @@ ARQUIVOS = [
 _vector_store = None
 _cardapio_completo = ""
 
+
 def _obter_vector_store():
     global _vector_store, _cardapio_completo
     if _vector_store is not None:
@@ -51,16 +52,44 @@ def _obter_vector_store():
     _vector_store = InMemoryVectorStore.from_documents(pedacos, embeddings)
     return _vector_store
 
-def busca_no_cardapio(pergunta: str, k: int = 4) -> str:
-    """Busca semântica nos documentos da pizzaria (cardápio, FAQ, entrega e promoções)."""
+
+def _buscar_por_categoria(pergunta: str, categoria: str, k: int = 4) -> str:
     store = _obter_vector_store()
-
-    gatilhos_completos = ("cardapio completo", "cardápio completo", "todos os sabores", "todo o cardápio", "todo o cardapio")
-    if _cardapio_completo and any(g in pergunta.lower() for g in gatilhos_completos):
-        return _cardapio_completo
-
-    resultados = store.similarity_search(pergunta, k=k)
+    resultados = store.similarity_search(
+        pergunta,
+        k=k,
+        filter=lambda doc: doc.metadata.get("categoria") == categoria,
+    )
+    if not resultados:
+        return f"Nenhuma informação encontrada na base de {categoria}."
     return "\n\n".join(
         f"[{doc.metadata.get('categoria', '').upper()}]\n{doc.page_content}"
         for doc in resultados
     )
+
+
+def busca_no_cardapio(pergunta: str, k: int = 4) -> str:
+    """Busca semântica exclusivamente no cardápio (sabores, ingredientes, tamanhos, bordas e bebidas)."""
+    _obter_vector_store()
+    gatilhos_completos = (
+        "cardapio completo", "cardápio completo",
+        "todos os sabores", "todo o cardápio", "todo o cardapio"
+    )
+    if _cardapio_completo and any(g in pergunta.lower() for g in gatilhos_completos):
+        return _cardapio_completo
+    return _buscar_por_categoria(pergunta, "cardapio", k=k)
+
+
+def busca_entregas(pergunta: str, k: int = 3) -> str:
+    """Busca semântica sobre bairros atendidos, taxas de entrega e regras de retirada."""
+    return _buscar_por_categoria(pergunta, "entrega", k=k)
+
+
+def busca_promocoes(pergunta: str, k: int = 3) -> str:
+    """Busca semântica sobre promoções, combos vigentes e descontos."""
+    return _buscar_por_categoria(pergunta, "promocoes", k=k)
+
+
+def busca_faq(pergunta: str, k: int = 3) -> str:
+    """Busca semântica no FAQ (horário de funcionamento, formas de pagamento e políticas gerais)."""
+    return _buscar_por_categoria(pergunta, "faq", k=k)

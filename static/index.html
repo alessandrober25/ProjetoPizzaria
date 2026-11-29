@@ -116,28 +116,8 @@
       </div>
     </div>
 
-    <!-- Rodapé Técnico (Telemetria & Ações) -->
-    <div class="p-4 border-t border-[#2E352B] space-y-3">
-      <div class="rounded-xl bg-[#272D24] border border-[#363E32] p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="font-mono-tech text-[10px] uppercase tracking-wider text-[#A8B0A0]">Telemetria</span>
-          <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[#78B16F]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#78B16F] animate-pulse"></span>
-            ONLINE
-          </span>
-        </div>
-        <div class="space-y-1 text-xs text-[#B8C0B0]">
-          <div class="flex justify-between">
-            <span>Orquestração</span>
-            <span class="font-mono-tech text-[#F4EFE6]">LangGraph + MCP</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Canal Externo</span>
-            <span class="font-mono-tech text-[#D4CBB8]">Telegram Polling</span>
-          </div>
-        </div>
-      </div>
-
+    <!-- Rodapé de Ação -->
+    <div class="p-4 border-t border-[#2E352B]">
       <button
         onclick="limparConversa()"
         class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-medium bg-[#272D24] hover:bg-[#B44B27] text-[#E5DFD3] hover:text-white border border-[#363E32] hover:border-[#B44B27] transition-all"
@@ -188,18 +168,12 @@
           </div>
         </div>
 
-        <span class="hidden sm:inline-block font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1 rounded-full bg-black/20 text-[#DCE4D2] border border-white/10">
-          AGENTE IA • ATENDIMENTO AUTOMATIZADO
-        </span>
       </header>
 
       <!-- Feed de Mensagens -->
       <div id="box-whatsapp" class="flex-1 overflow-y-auto px-3.5 md:px-6 py-4 md:py-6">
         <div id="mensagens-container" class="w-full space-y-3 md:space-y-3.5">
           <div class="flex justify-center">
-            <span class="text-[11px] font-medium text-[#5E584D] bg-[#FBF9F5]/95 px-3.5 py-1 rounded-full shadow-sm border border-[#E0D8C8]">
-              Atendimento automatizado via MCP
-            </span>
           </div>
 
           <div class="flex justify-start">
@@ -257,6 +231,15 @@
 
   <script>
     const inputWa = document.getElementById("input-whatsapp");
+
+    // Identificador único por aba do navegador para isolar sessões simultâneas
+    let sessionId = sessionStorage.getItem("senac_session_id");
+    if (!sessionId) {
+      sessionId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `sessao-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      sessionStorage.setItem("senac_session_id", sessionId);
+    }
 
     function toggleSidebar(abrir) {
       const sidebar = document.getElementById("sidebar");
@@ -363,7 +346,7 @@
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: mensagem })
+          body: JSON.stringify({ message: mensagem, session_id: sessionId })
         });
         const dados = await res.json();
         adicionarBalao(dados.response || "Sem resposta do servidor.", "bot");
@@ -375,7 +358,11 @@
     }
 
     async function limparConversa() {
-      await fetch("/limpar_historico", { method: "POST" });
+      await fetch("/limpar_historico", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId })
+      });
       document.getElementById("mensagens-container").innerHTML = `
         <div class="flex justify-center">
           <span class="text-[11px] font-medium text-[#5E584D] bg-[#FBF9F5]/95 px-3.5 py-1 rounded-full shadow-sm border border-[#E0D8C8]">

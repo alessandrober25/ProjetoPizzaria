@@ -1,6 +1,5 @@
 import os
 import re
-import sys
 from html import escape
 import psycopg
 from psycopg.rows import dict_row
@@ -8,31 +7,37 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Form
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
-from langchain.agents import create_agent
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_mcp_adapters.client import MultiServerMCPClient
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
-from core.atendente import consultar_cardapio
+from core.atendente import criar_agente_pizzaria
 
 load_dotenv()
 app = FastAPI(title="Senac Pizza Bot")
 
+
 class MessageRequest(BaseModel):
     message: str
+    session_id: str = "default"
+
+
+class ClearRequest(BaseModel):
+    session_id: str = "default"
+
 
 historicos_whatsapp = {}
 historicos_telegram = {}
-historico = []
+historicos_web = {}
 agent = None
 tg_app = None
 
 # == Handlers do Telegram ==
 
+
 async def tg_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = update.effective_chat.id
     historicos_telegram[chat_id] = []
     await update.message.reply_text("Olá! Bem-vindo à Senac Pizzaria 🍕\nComo posso ajudar com seu pedido hoje?")
+
 
 async def tg_responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = update.effective_chat.id
@@ -54,43 +59,19 @@ async def tg_responder(update: Update, context: ContextTypes.DEFAULT_TYPE):
     texto_html = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", escape(texto_bruto))
     await update.message.reply_text(texto_html, parse_mode="HTML")
 
+
 # == Ciclo de vida do FastAPI (Agente MCP + Telegram) ==
+
 
 @app.on_event("startup")
 async def iniciar():
     global agent, tg_app
-    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
-    client = MultiServerMCPClient({
-        "pizzaria": {
-            "command": sys.executable,
-            "args": ["core/servidor_mcp.py"],
-            "transport": "stdio",
-            "env": os.environ.copy(),
-        }
-    })
-    ferramentas_mcp = await client.get_tools()
-    agent = create_agent(
-        model=llm,
-        tools=[consultar_cardapio] + ferramentas_mcp,
-        system_prompt=(
-            "Você é o atendente virtual da Senac Pizzaria. Ajude os clientes apenas com "
-            "dúvidas sobre o cardápio, promoções, áreas e taxas de entrega, horário/FAQ e "
-            "gerenciamento de pedidos (registrar, consultar, atualizar ou cancelar). "
-            "Use sempre a ferramenta consultar_cardapio para verificar sabores, preços, "
-            "promoções vigentes, bairros atendidos, taxas de entrega e regras antes de responder. "
-            "Recuse educadamente assuntos fora da pizzaria. "
-            "FLUXO OBRIGATÓRIO DE PEDIDO: "
-            "1) Se o cliente pedir uma pizza sem informar o tamanho, pergunte o tamanho (Média ou Grande) primeiro. "
-            "2) Assim que o tamanho estiver definido, ofereça de forma breve uma bebida e, apenas se for Grande, uma borda recheada. "
-            "3) Depois que os itens estiverem definidos, peça em uma única mensagem: o NOME completo do cliente, se será ENTREGA (com bairro para calcular a taxa) ou RETIRADA, e a FORMA DE PAGAMENTO (PIX, cartão ou dinheiro/troco). "
-            "4) NUNCA invente nomes genéricos (como 'Cliente' ou 'Padrão') e NUNCA chame registrar_pedido sem ter o nome real e os dados de entrega/retirada. "
-            "5) Ao chamar registrar_pedido, preencha observacoes APENAS com alterações solicitadas (remoções ou adicionais em maiúsculo, ex.: 'SEM CEBOLA', 'BORDA DE CATUPIRY'), bebidas acompanhantes e modalidade/bairro/pagamento (ex.: 'SEM CEBOLA | + Coca-Cola 2L | ENTREGA: Santo Amaro | PIX'). Se for uma pizza padrão sem alterações ou adicionais, informe apenas a modalidade e pagamento."
-            "6) CONFIRMAÇÃO FINAL: Após registrar_pedido retornar o ID e consultar_prazo_estimado() retornar os minutos, responda obrigatoriamente com um resumo organizado contendo: número do pedido (#ID), itens, taxa de entrega (se houver), valor total final, forma de pagamento e a frase 'O tempo estimado é de X minutos.' (sem mencionar fila da cozinha)."
-        )
-    )
+    agent = await criar_agente_pizzaria()
 
     token_tg = os.getenv("TELEGRAM_BOT_TOKEN")
-    if token_tg:
+    ativar_tg = os.getenv("ATIVAR_TELEGRAM", "true").lower() == "true"
+
+    if token_tg and ativar_tg:
         try:
             tg_app = ApplicationBuilder().token(token_tg).build()
             tg_app.add_handler(CommandHandler("start", tg_start))
@@ -102,6 +83,7 @@ async def iniciar():
             print(f"Aviso ao iniciar Telegram: {e}")
             tg_app = None
 
+
 @app.on_event("shutdown")
 async def encerrar():
     if tg_app:
@@ -109,14 +91,18 @@ async def encerrar():
         await tg_app.stop()
         await tg_app.shutdown()
 
+
 def get_db_connection():
     return psycopg.connect(os.getenv("DATABASE_URL"), row_factory=dict_row)
 
+
 # == GET endpoints ==
+
 
 @app.get("/")
 async def pagina_inicial():
     return FileResponse("static/index.html")
+
 
 @app.get("/pedidos")
 def listar_pedidos():
@@ -140,24 +126,35 @@ def listar_pedidos():
                 "tempo_limite_segundos": preparo_min * 60
             }
 
+
 @app.get("/cozinha")
 async def pagina_cozinha():
     return FileResponse("static/cozinha.html")
 
+
 # == POST endpoints ==
+
 
 @app.post("/chat")
 async def chat(dados: MessageRequest):
-    global historico
-    historico.append(("user", dados.message))
-    resposta = await agent.ainvoke({"messages": historico})
-    historico = resposta["messages"]
+    sid = dados.session_id
+    if sid not in historicos_web:
+        historicos_web[sid] = []
+
+    historicos_web[sid].append(("user", dados.message))
+    resposta = await agent.ainvoke({"messages": historicos_web[sid]})
+    historicos_web[sid] = resposta["messages"]
     return {"response": resposta["messages"][-1].text}
 
+
 @app.post("/limpar_historico")
-async def limpar_historico():
-    historico.clear()
+async def limpar_historico(dados: ClearRequest | None = None):
+    if dados and dados.session_id in historicos_web:
+        historicos_web[dados.session_id].clear()
+    else:
+        historicos_web.clear()
     return {"message": "Histórico limpo."}
+
 
 @app.post("/pedidos/{pedido_id}/atualizar_status")
 async def atualizar_status_pedido(pedido_id: int, novo_status: str = Form(...)):
@@ -171,6 +168,7 @@ async def atualizar_status_pedido(pedido_id: int, novo_status: str = Form(...)):
                 return Response(content=f"Pedido #{pedido_id} não encontrado.", status_code=404)
             conn.commit()
     return {"message": f"Status do pedido #{pedido_id} atualizado para '{novo_status}'."}
+
 
 @app.post("/whatsapp")
 async def whatsapp_webhook(Body: str = Form(...), From: str = Form(...)):

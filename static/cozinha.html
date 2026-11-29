@@ -27,22 +27,27 @@
   <div class="w-full">
 
     <!-- Cabeçalho Editorial -->
-    <div class="flex justify-between items-start mb-5 md:mb-6">
+    <div class="flex flex-wrap justify-between items-end gap-3 mb-5 md:mb-6 pb-3 border-b border-[#DDD5C5]">
       <div>
         <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B44B27] block mb-1">
           OPERAÇÃO EM TEMPO REAL
         </span>
         <h1 class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] tracking-tight">Painel da Cozinha</h1>
-        <p class="text-xs text-[#6B6559] mt-1">Fila de preparo em tempo real</p>
+        <p class="text-xs text-[#6B6559] mt-1">Pedidos em produção na bancada</p>
       </div>
+
+      <span class="inline-flex items-center gap-2 text-[11px] text-[#7A7467]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#4E7A48] animate-pulse"></span>
+        Atualização automática • 5 s
+      </span>
     </div>
 
     <!-- Cards de Resumo (KPIs) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-5 md:mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-6">
       <div class="rounded-xl bg-[#EAE3D5] border border-[#DDD4C3] p-3.5 md:p-4">
-        <span class="text-xs text-[#6B6559] block">Pedidos na fila</span>
+        <span class="text-xs text-[#6B6559] block">Pedidos em produção</span>
         <span id="kpi-total" class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] block mt-1">00</span>
-        <span id="kpi-detalhe" class="text-[11px] text-[#7A7467] mt-1 block">0 recebidos • 0 em preparo</span>
+        <span class="text-[11px] text-[#7A7467] mt-1 block">Aguardando finalização</span>
       </div>
 
       <div class="rounded-xl bg-[#EAD7CE] border border-[#DEC3B6] p-3.5 md:p-4">
@@ -56,26 +61,6 @@
         <span id="kpi-tempo" class="font-display text-2xl md:text-3xl font-bold text-[#1F241D] block mt-1">15 min</span>
         <span class="text-[11px] text-[#7A7467] mt-1 block">Referência dinâmica da fila</span>
       </div>
-    </div>
-
-    <!-- Filtros e Indicador de Atualização -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-[#DDD5C5]">
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="filtro-todos" onclick="definirFiltro('todos')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition">
-          Todos <span id="cnt-todos">0</span>
-        </button>
-        <button id="filtro-recebido" onclick="definirFiltro('Recebido')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
-          Recebidos <span id="cnt-recebido">0</span>
-        </button>
-        <button id="filtro-preparo" onclick="definirFiltro('Em preparo')" class="px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition">
-          Em preparo <span id="cnt-preparo">0</span>
-        </button>
-      </div>
-
-      <span class="inline-flex items-center gap-2 text-[11px] text-[#7A7467]">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#4E7A48] animate-pulse"></span>
-        Atualização automática • 5 s
-      </span>
     </div>
 
     <!-- Grade de Cards -->
@@ -96,25 +81,6 @@
   <script>
     const container = document.getElementById("lista-pedidos");
     let tempoLimiteSegundos = 900;
-    let pedidosCache = [];
-    let filtroAtual = "todos";
-
-    function definirFiltro(filtro) {
-      filtroAtual = filtro;
-      const botoes = {
-        "todos": document.getElementById("filtro-todos"),
-        "Recebido": document.getElementById("filtro-recebido"),
-        "Em preparo": document.getElementById("filtro-preparo")
-      };
-      Object.entries(botoes).forEach(([chave, btn]) => {
-        if (chave === filtro) {
-          btn.className = "px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1F241D] text-[#F4EFE6] transition";
-        } else {
-          btn.className = "px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAE3D5] text-[#4F4A40] hover:bg-[#DFD6C5] transition";
-        }
-      });
-      renderizarPedidos(pedidosCache);
-    }
 
     async function carregarPedidos() {
       const resp = await fetch("/pedidos");
@@ -122,16 +88,12 @@
       if (dados.tempo_limite_segundos) {
         tempoLimiteSegundos = dados.tempo_limite_segundos;
       }
-      pedidosCache = dados.pedidos || [];
-      atualizarKPIs(pedidosCache);
-      renderizarPedidos(pedidosCache);
+      const pedidos = dados.pedidos || [];
+      atualizarKPIs(pedidos);
+      renderizarPedidos(pedidos);
     }
 
     function atualizarKPIs(pedidos) {
-      const total = pedidos.length;
-      const recebidos = pedidos.filter(p => p.status === "Recebido").length;
-      const emPreparo = pedidos.filter(p => p.status === "Em preparo").length;
-
       let criticos = 0;
       pedidos.forEach(p => {
         const ts = p.criado_em.endsWith("Z") ? p.criado_em : `${p.criado_em}Z`;
@@ -139,14 +101,9 @@
         if ((decorrido / tempoLimiteSegundos) * 100 >= 85) criticos++;
       });
 
-      document.getElementById("kpi-total").textContent = String(total).padStart(2, "0");
-      document.getElementById("kpi-detalhe").textContent = `${recebidos} recebidos • ${emPreparo} em preparo`;
+      document.getElementById("kpi-total").textContent = String(pedidos.length).padStart(2, "0");
       document.getElementById("kpi-prioridade").textContent = String(criticos).padStart(2, "0");
       document.getElementById("kpi-tempo").textContent = `${Math.round(tempoLimiteSegundos / 60)} min`;
-
-      document.getElementById("cnt-todos").textContent = total;
-      document.getElementById("cnt-recebido").textContent = recebidos;
-      document.getElementById("cnt-preparo").textContent = emPreparo;
     }
 
     async function mudarStatus(id, novoStatus) {
@@ -204,20 +161,32 @@
 
     function renderizarPedidos(pedidos) {
       container.innerHTML = "";
-      const filtrados = filtroAtual === "todos"
-        ? pedidos
-        : pedidos.filter(p => p.status === filtroAtual);
 
-      if (!filtrados || filtrados.length === 0) {
-        container.innerHTML = '<p class="text-[#7A7467] col-span-full text-center py-12 text-sm">Nenhum pedido nesta visualização.</p>';
+      if (!pedidos || pedidos.length === 0) {
+        container.innerHTML = '<p class="text-[#7A7467] col-span-full text-center py-12 text-sm">Nenhum pedido na fila de produção.</p>';
         return;
       }
 
-      filtrados.forEach(p => {
+      pedidos.forEach(p => {
         const card = document.createElement("div");
         const timestampISO = p.criado_em.endsWith("Z") ? p.criado_em : `${p.criado_em}Z`;
         card.dataset.criadoEm = timestampISO;
         card.className = "bg-[#FBF9F5] border border-[#DDD4C3] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm";
+
+        const itensSabor = p.sabor
+          .split(",")
+          .map(item => item.trim())
+          .filter(Boolean);
+
+        const tituloHtml = itensSabor.length > 1
+          ? itensSabor
+              .map(item => `<div class="leading-snug">${item.replace(/^(\d+)\s+/, "$1× ")}</div>`)
+              .join("")
+          : `${p.quantidade}× ${p.sabor}`;
+
+        const subtituloTexto = p.quantidade > 1
+          ? `${p.quantidade} pizzas no pedido`
+          : `Pizza ${p.tamanho.toLowerCase()}`;
 
         const blocoObs = p.observacoes
           ? `<div class="mt-2.5 p-2.5 rounded-lg bg-[#F1ECE1] border border-[#DFD5C2] text-xs text-[#4F4A40] leading-relaxed">
@@ -225,15 +194,6 @@
                ${p.observacoes}
              </div>`
           : "";
-
-        const emPreparo = p.status === "Em preparo";
-        const btnIniciarClass = emPreparo
-          ? "flex-1 bg-[#E5DEC9] text-[#8A8377] cursor-default text-xs font-semibold py-2 rounded-lg"
-          : "flex-1 bg-[#B44B27] hover:bg-[#993D1E] text-white text-xs font-semibold py-2 rounded-lg transition";
-
-        const btnProntoClass = emPreparo
-          ? "flex-1 bg-[#2D3F2E] hover:bg-[#1F2C20] text-white text-xs font-semibold py-2 rounded-lg transition"
-          : "flex-1 bg-[#E5DEC9] hover:bg-[#2D3F2E] text-[#4F4A40] hover:text-white text-xs font-semibold py-2 rounded-lg transition";
 
         card.innerHTML = `
           <!-- Barra de Tempo -->
@@ -253,12 +213,12 @@
 
             <div class="mb-2.5">
               <span class="text-[11px] font-medium px-2.5 py-0.5 rounded bg-[#EAE3D5] text-[#5E584D] border border-[#DDD4C3]">
-                ${p.status}
+                Em preparo
               </span>
             </div>
 
-            <h2 class="font-display text-lg font-bold text-[#1F241D] leading-snug">${p.quantidade}× ${p.sabor}</h2>
-            <p class="text-xs text-[#7A7467] mt-0.5">Pizza ${p.tamanho.toLowerCase()}</p>
+            <div class="font-display text-lg font-bold text-[#1F241D] space-y-1">${tituloHtml}</div>
+            <p class="text-xs text-[#7A7467] mt-1">${subtituloTexto}</p>
             ${blocoObs}
             <p class="text-xs text-[#4F4A40] mt-2.5">Cliente: <strong class="text-[#1F241D]">${p.cliente}</strong></p>
 
@@ -268,11 +228,8 @@
             </div>
           </div>
 
-          <div class="px-4 pb-4 flex gap-2">
-            <button onclick="mudarStatus(${p.id}, 'Em preparo')" class="${btnIniciarClass}">
-              Iniciar Preparo
-            </button>
-            <button onclick="mudarStatus(${p.id}, 'Pronto p/ Entrega')" class="${btnProntoClass}">
+          <div class="px-4 pb-4">
+            <button onclick="mudarStatus(${p.id}, 'Pronto p/ Entrega')" class="w-full bg-[#2D3F2E] hover:bg-[#1F2C20] text-white text-xs font-semibold py-2.5 rounded-lg transition active:scale-[0.99]">
               Pronto p/ Entrega
             </button>
           </div>
