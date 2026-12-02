@@ -25,9 +25,9 @@
     <br />
     <br />
     <a href="#uso">Ver Como Usar</a>
-    &middot;
+    ·
     <a href="https://github.com/alessandrober25/ProjetoPizzaria/issues">Reportar Bug</a>
-    &middot;
+    ·
     <a href="https://github.com/alessandrober25/ProjetoPizzaria/issues">Solicitar Funcionalidade</a>
   </p>
 </div>
@@ -51,6 +51,7 @@
       </ul>
     </li>
     <li><a href="#uso">Uso</a></li>
+    <li><a href="#evidencias-dos-resultados">Evidências dos Resultados</a></li>
     <li><a href="#arquitetura-e-fluxo">Arquitetura e Fluxo</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contato">Contato</a></li>
@@ -64,25 +65,26 @@
 
 O **Senac Pizzaria** é um sistema full-stack desenvolvido para a disciplina de **Construção de Assistentes Virtuais Inteligentes (CAVI)** que automatiza o atendimento de pedidos de ponta a ponta — desde dúvidas sobre sabores, promoções e taxas de entrega até o acompanhamento em tempo real na bancada da cozinha.
 
-Diferente de chatbots estáticos, o sistema combina **RAG (Retrieval-Augmented Generation)** para consulta semântica ao cardápio e regras de negócio com ferramentas determinísticas via **MCP (Model Context Protocol)** para cálculo de prazo e gravação segura no banco de dados.
+Diferente de chatbots estáticos, o sistema combina **RAG (Retrieval-Augmented Generation)** com roteamento por metadados para consulta semântica ao cardápio e regras de negócio com ferramentas determinísticas via **MCP (Model Context Protocol)** para cálculo de prazo, validação de negócio e gravação segura no banco de dados.
 
 Destaques da operação:
-* **Atendimento Multicanal:** Interface web responsiva estilo WhatsApp Web (desktop e mobile, com suporte a `Shift + Enter`) sincronizada com atendimento ativo via **Telegram Bot**.
-* **Cálculo Determinístico de Prazo:** A ferramenta MCP consulta a fila ativa no PostgreSQL e calcula o tempo total estimado em minutos sem expor detalhes internos da cozinha ao cliente.
-* **Registro Estruturado com Exceções:** Validação obrigatória de dados (nome real, tamanho, modalidade de entrega/retirada, forma de pagamento e resumo final) e isolamento de observações críticas de preparo (ex.: *sem cebola*, *borda recheada*).
-* **Monitor de Cozinha (KDS):** Atualização automática a cada 5 segundos com cronômetro por pedido, alertas visuais progressivos (`< 50%`, `50%–85%`, `> 85%`) e filtros por status.
+- **Atendimento Multicanal:** Interface web responsiva estilo chat (desktop e mobile, com isolamento de sessão por aba via `sessionStorage` e suporte a `Shift + Enter`) sincronizada com atendimento ativo via **Telegram Bot**.
+- **Roteamento Semântico no RAG:** Índice vetorial único (`InMemoryVectorStore` + `gemini-embedding-001`) dividido em quatro ferramentas especializadas (`consultar_cardapio`, `consultar_entregas`, `consultar_promocoes` e `consultar_faq`).
+- **Cálculo Determinístico de Prazo:** A ferramenta MCP consulta a fila ativa no PostgreSQL e calcula o tempo total estimado em minutos sem expor detalhes internos da cozinha ao cliente.
+- **Registro Estruturado com Validação:** Bloqueio defensivo no servidor MCP para impedir gravação sem nome real, modalidade de entrega/retirada ou forma de pagamento, isolando observações críticas de preparo (ex.: *sem cebola*, *borda recheada*).
+- **Monitor de Cozinha (KDS):** Atualização automática a cada 5 segundos com cronômetro por pedido, alertas visuais progressivos (`< 50%`, `50%–85%`, `> 85%`) e transições diretas na bancada.
 
 <p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
 
 ### Feito Com
 
-* [![Python][python-shield]][python-url]
-* [![FastAPI][fastapi-shield]][fastapi-url]
-* [![LangGraph][langgraph-shield]][langgraph-url]
-* [![Google Gemini][gemini-shield]][gemini-url]
-* [![PostgreSQL][postgres-shield]][postgres-url]
-* [![TailwindCSS][tailwind-shield]][tailwind-url]
-* [![Telegram][telegram-shield]][telegram-url]
+- [![Python][python-shield]][python-url]
+- [![FastAPI][fastapi-shield]][fastapi-url]
+- [![LangGraph][langgraph-shield]][langgraph-url]
+- [![Google Gemini][gemini-shield]][gemini-url]
+- [![PostgreSQL][postgres-shield]][postgres-url]
+- [![TailwindCSS][tailwind-shield]][tailwind-url]
+- [![Telegram][telegram-shield]][telegram-url]
 
 <p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
 
@@ -95,17 +97,17 @@ Siga os passos abaixo para configurar e executar o projeto localmente em sua má
 
 ### Pré-requisitos
 
-* **Python 3.11+** instalado
-* **Git** instalado
-* Instância **PostgreSQL** ativa (ex.: [Neon](https://neon.tech/))
-* Chave de API do **Google Gemini** (`GOOGLE_API_KEY`)
-* Token de bot criado via `@BotFather` no **Telegram** (`TELEGRAM_BOT_TOKEN`)
+- **Python 3.11+** instalado
+- **Git** instalado
+- Instância **PostgreSQL** ativa (ex.: [Neon](https://neon.tech/))
+- Chave de API do **Google Gemini** (`GOOGLE_API_KEY`)
+- Token de bot criado via `@BotFather` no **Telegram** (`TELEGRAM_BOT_TOKEN`)
 
 ### Instalação
 
 1. **Clone o repositório e acesse a pasta do projeto:**
    ```sh
-   git clone https://github.com/alessandrober25/ProjetoPizzaria.git
+   git clone [https://github.com/alessandrober25/ProjetoPizzaria.git](https://github.com/alessandrober25/ProjetoPizzaria.git)
    cd ProjetoPizzaria
    ```
 
@@ -168,13 +170,40 @@ CREATE TABLE IF NOT EXISTS pedidos (
 
 Com o servidor em execução, abra `http://127.0.0.1:8000` no navegador (ou utilize a URL de produção no Render):
 
-1. **Canal WhatsApp:**
-   * Inicie uma conversa simulando um cliente (ex.: *"Quero uma pizza grande de calabresa sem cebola e uma Coca 2L"*).
-   * O assistente consulta preços e taxas de entrega via RAG, solicita nome completo, modalidade (entrega/retirada) e forma de pagamento, apresenta o resumo e grava o pedido via MCP.
-   * Utilize `Shift + Enter` para quebrar linhas na mensagem e `Enter` para enviar.
+1. **Atendimento IA (Web & Telegram):**
+   - Inicie uma conversa simulando um cliente (ex.: *"Quero uma pizza grande de calabresa sem cebola e uma Coca 2L"*).
+   - O assistente consulta preços e taxas de entrega via RAG, solicita nome completo, modalidade (entrega/retirada) e forma de pagamento, apresenta o resumo e grava o pedido via MCP.
+   - Utilize `Shift + Enter` para quebrar linhas na mensagem e `Enter` para enviar.
 2. **Monitor de Cozinha (KDS):**
-   * Selecione **Monitor de Cozinha** no menu lateral (ou acesse `/cozinha`).
-   * Acompanhe os pedidos em fila, os cronômetros por faixa de tempo, as observações de preparo e atualize o status clicando em **Iniciar Preparo** ou **Pronto p/ Entrega**.
+   - Selecione **Monitor de Cozinha** no menu lateral (ou acesse `/cozinha`).
+   - Acompanhe os pedidos em fila, os cronômetros por faixa de tempo, as observações de preparo e finalize o pedido clicando em **Pronto p/ Entrega**.
+
+<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+
+---
+
+<!-- EVIDÊNCIAS -->
+## Evidências dos Resultados
+
+### 1. Atendimento com RAG e Regras de Negócio
+Consulta de sabores, taxas de entrega e validação de área atendida diretamente da base documental.
+
+![Atendimento RAG](evidencias/01_atendimento_rag.JPG)
+
+### 2. Validação Transacional via Servidor MCP
+Bloqueio automático de registros incompletos ou dados inválidos antes da gravação no banco PostgreSQL.
+
+![Validação MCP](evidencias/02_validacao_mcp.JPG)
+
+### 3. Fechamento e Confirmação de Pedido
+Cálculo automático do valor total, aplicação de regras e emissão do comprovante com prazo dinâmico.
+
+![Pedido Confirmado](evidencias/03_pedido_confirmado.JPG)
+
+### 4. Monitor de Cozinha em Tempo Real (KDS)
+Sincronização automática dos pedidos aprovados com SLA dinâmico e controle de status na bancada.
+
+![Painel da Cozinha](evidencias/04_painel_cozinha.JPG)
 
 <p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
 
@@ -185,14 +214,15 @@ Com o servidor em execução, abra `http://127.0.0.1:8000` no navegador (ou util
 
 ```text
 ProjetoPizzaria/
-├── api.py                  # Servidor FastAPI, endpoints REST, lifespan do Telegram e cliente MCP
+├── api.py                  # Servidor FastAPI, endpoints REST, sessões isoladas, Telegram e cliente MCP
 ├── core/
-│   ├── atendente.py        # Agente LangGraph, memória de sessão e regras de atendimento
-│   ├── rag.py              # Vetorização e busca semântica com lazy loading
-│   └── servidor_mcp.py     # Servidor FastMCP com ferramentas de cardápio, prazo e pedidos
+│   ├── atendente.py        # Agente LangGraph, system prompt e orquestração de ferramentas
+│   ├── rag_cardapio.py     # Vetorização singleton e roteamento RAG por categoria
+│   └── servidor_mcp.py     # Servidor FastMCP com validações transacionais e persistência no PostgreSQL
 ├── dados/                  # Base de conhecimento (.txt) — cardápio, entregas, promoções e FAQ
+├── evidencias/             # Capturas de tela dos resultados e testes do sistema
 ├── static/
-│   ├── index.html          # Interface principal responsiva (Simulador WhatsApp + Sidebar)
+│   ├── index.html          # Interface principal responsiva (Chat Web + Sidebar)
 │   └── cozinha.html        # Painel da Cozinha (KDS em tempo real)
 ├── requirements.txt        # Dependências do projeto
 └── README.md               # Documentação
@@ -205,10 +235,10 @@ ProjetoPizzaria/
 <!-- ROADMAP -->
 ## Roadmap
 
-- [x] Busca semântica (RAG) sobre cardápio, taxas por bairro, promoções e FAQ
-- [x] Integração MCP com PostgreSQL (Neon) para registro, consulta e atualização de pedidos
+- [x] Busca semântica (RAG) roteada por metadados sobre cardápio, taxas por bairro, promoções e FAQ
+- [x] Integração MCP com PostgreSQL (Neon) com validação defensiva antes da persistência
 - [x] Cálculo determinístico de prazo estimado sem exposição da fila interna
-- [x] Canal externo ativo no Telegram + Simulador Web responsivo (`Shift + Enter`)
+- [x] Canal externo ativo no Telegram + Interface Web responsiva com isolamento de sessões
 - [x] Painel da Cozinha (KDS) com cronômetros em tempo real e destaque de observações
 - [ ] Notificação automática ao cliente via Telegram quando o status mudar para *Pronto p/ Entrega*
 
@@ -219,7 +249,10 @@ ProjetoPizzaria/
 <!-- CONTATO -->
 ## Contato
 
-**Alessandro Rodrigues dos Santos** — [@alessandrober25](https://github.com/alessandrober25)
+**Equipe de Desenvolvimento — Pós-Graduação em Inteligência Artificial (Centro Universitário Senac):**
+- **Alessandro Rodrigues dos Santos** — [@alessandrober25](https://github.com/alessandrober25)
+- **Ana Júlia P. Juncioni**
+- **Matheus Alves da Silva**
 
 Link do Projeto: [https://github.com/alessandrober25/ProjetoPizzaria](https://github.com/alessandrober25/ProjetoPizzaria)
 
