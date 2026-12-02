@@ -205,6 +205,11 @@ Sincronização automática dos pedidos aprovados com SLA dinâmico e controle d
 
 ![Painel da Cozinha](evidencias/04_painel_cozinha.JPG)
 
+### 5. Atendimento pelo Telegram
+Atendimento realizado via Telegram por bot.
+
+![Atendimento Telegram](evidencias/05_chat_telegram.JPG)
+
 <p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
 
 ---
