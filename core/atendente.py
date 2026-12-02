@@ -1,11 +1,18 @@
 import asyncio
 import os
 import sys
+from typing import Annotated, TypedDict
+
 from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+
 from core.rag_cardapio import (
     busca_no_cardapio,
     busca_entregas,
@@ -14,6 +21,25 @@ from core.rag_cardapio import (
 )
 
 load_dotenv()
+
+
+# Esquema estruturado para o classificador responder apenas True ou False
+class ClassificacaoEscopo(BaseModel):
+    pertence_ao_escopo: bool = Field(
+        description=(
+            "True se a mensagem tratar EXCLUSIVAMENTE da Senac Pizzaria "
+            "(cardápio, sabores, preços, ingredientes, promoções, entregas, "
+            "prazos ou dados de pedido). False se contiver perguntas gerais, "
+            "curiosidades ou assuntos externos misturados."
+        )
+    )
+
+
+# Estado do grafo principal
+class EstadoAtendimento(TypedDict):
+    messages: Annotated[list, add_messages]
+    escopo_valido: bool
+
 
 SYSTEM_PROMPT = """
 Você é o atendente virtual da Senac Pizzaria. Seu tom é simpático, informal, ágil e direto (estilo WhatsApp, sem textos longos).
@@ -124,6 +150,7 @@ Pagamento: PIX
 O tempo estimado é de 30 minutos."
 """
 
+
 @tool
 def consultar_cardapio(pergunta: str) -> str:
     """Consulta sabores de pizzas, ingredientes, preços, tamanhos (Média/Grande), bordas recheadas e bebidas."""
@@ -149,7 +176,7 @@ def consultar_faq(pergunta: str) -> str:
 
 
 async def criar_agente_pizzaria():
-    """Cria e retorna o agente LangChain/LangGraph configurado com RAG roteado + ferramentas MCP."""
+    """Cria e retorna o grafo LangGraph com Guardrail de entrada + Agente (RAG + MCP)."""
     llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
     client = MultiServerMCPClient({
@@ -169,31 +196,57 @@ async def criar_agente_pizzaria():
         consultar_faq,
     ] + ferramentas_mcp
 
-    return create_agent(
+    # 1. Seu agente atual vira um subgrafo ("agente_pizzaria")
+    agente_pizzaria = create_agent(
         model=llm,
         tools=todas_ferramentas,
         system_prompt=SYSTEM_PROMPT,
     )
 
+    # 2. Classificador leve para validar escopo antes de entrar no agente
+    classificador = llm.with_structured_output(ClassificacaoEscopo)
 
-async def main():
-    agent = await criar_agente_pizzaria()
+    async def verificar_escopo(state: EstadoAtendimento):
+        ultima_msg = state["messages"][-1].content
+        resultado = await classificador.ainvoke(
+            f"Classifique se a mensagem do cliente é estritamente sobre "
+            f"atendimento/pedidos da pizzaria (sem perguntas externas "
+            f"misturadas): '{ultima_msg}'"
+        )
+        return {"escopo_valido": resultado.pertence_ao_escopo}
 
-    historico = []
-    print("Atendente virtual da pizzaria. Digite 'sair' para encerrar.\n")
+    def recusar_fora_escopo(state: EstadoAtendimento):
+        return {
+            "messages": [
+                AIMessage(
+                    content=(
+                        "Desculpe, sou o atendente da Senac Pizzaria e ajudo "
+                        "apenas com nosso cardápio, promoções, entregas e "
+                        "pedidos. Qual pizza gostaria de pedir hoje?"
+                    )
+                )
+            ]
+        }
 
-    while True:
-        pergunta = input("Você: ")
-        if pergunta.lower() == "sair":
-            print("Encerrando o atendimento. Até logo!")
-            break
+    def decidir_rota(state: EstadoAtendimento):
+        return "agente" if state["escopo_valido"] else "recusar"
 
-        historico.append(("user", pergunta))
-        resposta = await agent.ainvoke({"messages": historico})
-        historico = resposta["messages"]
+    # 3. Monta o grafo externo com a barreira na entrada
+    workflow = StateGraph(EstadoAtendimento)
+    workflow.add_node("guardrail", verificar_escopo)
+    workflow.add_node("recusar", recusar_fora_escopo)
+    workflow.add_node("agente", agente_pizzaria)
 
-        print(f"Atendente: {resposta['messages'][-1].text}")
+    workflow.add_edge(START, "guardrail")
+    workflow.add_conditional_edges(
+        "guardrail",
+        decidir_rota,
+        {
+            "agente": "agente",
+            "recusar": "recusar",
+        },
+    )
+    workflow.add_edge("recusar", END)
+    workflow.add_edge("agente", END)
 
-
-if __name__ == "__main__":
-    asyncio.run(main())
+    return workflow.compile()
